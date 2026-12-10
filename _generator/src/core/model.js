@@ -15,7 +15,7 @@ import { textStraight, textArc, hasFont } from './text.js';
 import { shapeDims, shapePoints, outline, inset, ring, markerShape, keyholeProfile, KEYHOLE, footProfile, cradleSolid } from './shapes.js';
 import { layerFilaments, swapEstimate, towerEstimate, flushMatrix, BED, EXCLUDE, SWAP_SECONDS } from './checks.js';
 import { buildBuildings, aggregation, csPerimeter, COL_GAP } from './buildings.js';
-import { terrainLevels } from './terrain.js';
+import { terrainLevels, TERRAIN_BACK } from './terrain.js';
 
 export const VERSION = '1.1';
 
@@ -625,7 +625,7 @@ export function buildModel(osm, pIn, progress = () => {}, extra = {}) {
   if (p.back.enabled) {
     const c = proj.toLatLon(0, 0);
     const lines = ['Kartendaten © OpenStreetMap-Mitwirkende (ODbL)', `${fmtCoord(c[0], c[1])}  ·  Maßstab 1:${fmtInt(plan.ratio)}`];
-    if (terrain) lines.push('Höhen: Terrain Tiles (Mapzen) · SRTM, EU-DEM');
+    if (terrain) lines.push(TERRAIN_BACK);
     if (p.back.custom && p.back.custom.trim()) lines.push(p.back.custom.trim());
     let region = G.offset2(MA, -4, 'Round');
     if (mode === 'separate') region = G.inter2(region, G.offset2(I, -(p.frame.ledge + 3), 'Round'));

@@ -66,6 +66,9 @@ def main():
             u = r.request.url
             if 'overpass' in u or 'interpreter' in u:
                 stats['overpass'] += 1
+                if stats.get('fail', 0) > 0:
+                    stats['fail'] -= 1
+                    return r.fulfill(status=504, body='busy', headers={'Access-Control-Allow-Origin': '*'})
                 body = r.request.post_data or ''
                 stats['query'] = body[:300]
                 stats['queries'].append(urllib.parse.unquote_plus(body))
@@ -235,6 +238,17 @@ def main():
         page.wait_for_function("document.querySelector('#status').textContent.includes('Modell fertig')", timeout=300000)
         print('Danach kleiner Ausschnitt, neue Abfragen:', len(stats['queries']) - q_before)
         assert len(stats['queries']) - q_before == 1
+
+        # Alle Kartenserver überlastet: nach einer Pause neuer Versuch
+        stats['fail'] = 3
+        n_before = stats['overpass']
+        t_retry = time.time()
+        page.click('#btn-refetch')
+        page.wait_for_function("document.querySelector('#busy-text').textContent.includes('neuer Versuch')", timeout=60000)
+        retry_text = page.inner_text('#busy-text')
+        page.wait_for_function("!window.__app.S.busy", timeout=300000)
+        print('Erneuter Versuch:', retry_text, '|', page.inner_text('#status'), '| Abrufe', stats['overpass'] - n_before, '| Dauer', round(time.time() - t_retry, 1), 's')
+        assert stats['overpass'] - n_before == 4 and 'Modell fertig' in page.inner_text('#status')
         br.close()
     httpd.shutdown()
     print('Netzwerk:', {k: v for k, v in stats.items() if k not in ('query', 'queries')})

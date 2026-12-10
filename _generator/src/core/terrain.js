@@ -6,7 +6,10 @@
 // Schichtgrenzen zusammenpassen.
 
 export const TERRAIN_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
-export const TERRAIN_CREDIT = 'Höhendaten: Terrain Tiles (Mapzen, AWS Open Data) aus SRTM, EU-DEM (Copernicus) u. a.';
+// Quellenangabe nach https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+// (für Deutschland: EU-DEM über Copernicus, SRTM über USGS)
+export const TERRAIN_CREDIT = 'Höhendaten: Terrain Tiles (Mapzen, AWS Open Data); EU-DEM: produced using Copernicus data and information funded by the European Union; SRTM courtesy of the U.S. Geological Survey.';
+export const TERRAIN_BACK = 'Höhen: EU-DEM (Copernicus), SRTM (USGS), Terrain Tiles';
 
 const TS = 256;
 

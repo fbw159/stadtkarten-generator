@@ -3,7 +3,7 @@ import { zipSync, strToU8 } from 'fflate';
 import { DEFAULTS, withDefaults, planGeometry, bboxCovers, fmtCoord, VERSION } from '../core/model.js';
 import { buildQuery, OVERPASS_SERVERS } from '../core/osm.js';
 import { DETAIL_RANK } from '../core/features.js';
-import { fetchDem, chooseZoom } from '../core/terrain.js';
+import { fetchDem, chooseZoom, TERRAIN_CREDIT } from '../core/terrain.js';
 import { MapView } from './mapview.js';
 import { Preview } from './preview.js';
 
@@ -371,42 +371,68 @@ function expandBbox(b, f) {
   return [b[0] - dl, b[1] - dn, b[2] + dl, b[3] + dn];
 }
 
+/** Wartet ms Millisekunden; bricht mit AbortError ab, wenn signal abgebrochen wird. */
+function sleep(ms, signal) {
+  return new Promise((res, rej) => {
+    const t = setTimeout(res, ms);
+    if (signal) signal.addEventListener('abort', () => { clearTimeout(t); rej(new DOMException('Abgebrochen', 'AbortError')); }, { once: true });
+  });
+}
+
+/** Fehlermeldung aus einer Overpass-Antwort im HTML-Format („runtime error: …“). */
+function overpassError(text) {
+  const plain = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const m = plain.match(/Error\s*:\s*(.{0,140})/i);
+  return m ? m[1].trim() : 'Antwort ist kein JSON';
+}
+
 async function fetchOsm(bbox, signal, detail = 'full') {
   const q = buildQuery(bbox, { detail });
   const sel = $('#server-select').value;
   const order = [OVERPASS_SERVERS.find((s) => s.url === sel), ...OVERPASS_SERVERS.filter((s) => s.url !== sel)].filter(Boolean);
-  let lastErr = null;
-  for (const srv of order) {
-    try {
-      busy(`Kartendaten laden (${srv.name}) …`, 0.02);
-      const r = await fetch(srv.url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal });
-      if (!r.ok) throw new Error(`Server antwortet mit ${r.status}${r.status === 429 ? ' (zu viele Anfragen – kurz warten)' : r.status === 504 ? ' (überlastet)' : ''}`);
-      const reader = r.body.getReader();
-      const chunks = [];
-      let got = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        got += value.length;
-        busy(`Kartendaten laden (${srv.name}) … ${fmtNum(got / 1e6, 1)} MB`, Math.min(0.3, 0.02 + got / 6e7));
+  // Die öffentlichen Overpass-Server sind oft kurz ausgelastet: alle Server der Reihe nach,
+  // dann nach einer Pause noch zweimal (8 s, 16 s)
+  let errors = [];
+  for (let round = 0; round < 3; round++) {
+    if (round > 0) {
+      for (let sec = 8 * round; sec > 0; sec--) {
+        busy(`Die Kartenserver sind gerade ausgelastet – neuer Versuch in ${sec} s …`, 0.02);
+        await sleep(1000, signal);
       }
-      const buf = new Uint8Array(got);
-      let o = 0;
-      for (const c of chunks) { buf.set(c, o); o += c.length; }
-      const text = new TextDecoder().decode(buf);
-      if (!text.trim().startsWith('{')) throw new Error('Antwort ist kein JSON (Server überlastet?)');
-      const head = text.slice(0, 2000);
-      const remark = (text.slice(-3000).match(/"remark"\s*:\s*"([^"]+)"/) || [])[1];
-      if (remark && /error|timed out|out of memory/i.test(remark)) throw new Error('Overpass: ' + remark);
-      const ts = (head.match(/"timestamp_osm_base"\s*:\s*"([^"]+)"/) || [])[1] || '';
-      return { bbox, text, server: srv.url, fetched: new Date().toISOString(), timestamp: ts, bytes: got, detail };
-    } catch (e) {
-      if (e.name === 'AbortError') throw e;
-      lastErr = e;
+    }
+    errors = [];
+    for (const srv of order) {
+      try {
+        busy(`Kartendaten laden (${srv.name}) …`, 0.02);
+        const r = await fetch(srv.url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal });
+        if (!r.ok) throw new Error(`antwortet mit ${r.status}${r.status === 429 ? ' (zu viele Anfragen)' : r.status === 504 || r.status === 502 ? ' (ausgelastet)' : ''}`);
+        const reader = r.body.getReader();
+        const chunks = [];
+        let got = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          got += value.length;
+          busy(`Kartendaten laden (${srv.name}) … ${fmtNum(got / 1e6, 1)} MB`, Math.min(0.3, 0.02 + got / 6e7));
+        }
+        const buf = new Uint8Array(got);
+        let o = 0;
+        for (const c of chunks) { buf.set(c, o); o += c.length; }
+        const text = new TextDecoder().decode(buf);
+        if (!text.trim().startsWith('{')) throw new Error(overpassError(text));
+        const head = text.slice(0, 2000);
+        const remark = (text.slice(-3000).match(/"remark"\s*:\s*"([^"]+)"/) || [])[1];
+        if (remark && /error|timed out|out of memory/i.test(remark)) throw new Error(remark);
+        const ts = (head.match(/"timestamp_osm_base"\s*:\s*"([^"]+)"/) || [])[1] || '';
+        return { bbox, text, server: srv.url, fetched: new Date().toISOString(), timestamp: ts, bytes: got, detail };
+      } catch (e) {
+        if (e.name === 'AbortError') throw e;
+        errors.push(`${srv.name.replace(/ \(Standard\)$/, '')}: ${e.message}`);
+      }
     }
   }
-  throw new Error('Kartendaten konnten nicht geladen werden: ' + (lastErr ? lastErr.message : 'unbekannter Fehler'));
+  throw new Error(`Kartendaten konnten nicht geladen werden (${errors.join('; ')}). Bitte in ein paar Minuten noch einmal versuchen.`);
 }
 
 function dataInfo() {
@@ -610,7 +636,7 @@ function extraInfo(m) {
   const out = [];
   if (m.roofs) out.push(`${fmtNum(m.roofs)} Gebäude mit Sattel- oder Walmdach.`);
   if (m.lod && m.lod.blocks) out.push(`Maßstab 1:${fmtNum(m.ratio)}: Häuser zu Blöcken zusammengefasst, Nebenstraßen ausgedünnt${m.counts && m.counts.builtUp ? ', Siedlungsflächen statt Einzelgebäuden' : ''}.`);
-  if (m.terrain) out.push(`Gelände: ${m.terrain.levels} Stufen zu je ${fmtNum(m.terrain.step, 1)} mm, Höhen von ${m.terrain.low} bis ${m.terrain.high} m, ${fmtNum(m.terrain.exaggeration, 1)}-fach überhöht${m.terrain.flatWater ? `, ${m.terrain.flatWater} Gewässer mit ebener Oberfläche` : ''}. Höhendaten: Terrain Tiles (Mapzen, AWS Open Data) aus SRTM und EU-DEM (Copernicus).`);
+  if (m.terrain) out.push(`Gelände: ${m.terrain.levels} Stufen zu je ${fmtNum(m.terrain.step, 1)} mm, Höhen von ${m.terrain.low} bis ${m.terrain.high} m, ${fmtNum(m.terrain.exaggeration, 1)}-fach überhöht${m.terrain.flatWater ? `, ${m.terrain.flatWater} Gewässer mit ebener Oberfläche` : ''}. ${TERRAIN_CREDIT}`);
   if (m.stand === 'cradle') out.push('Ständer für den Kreis: Die Nut folgt dem runden Rand, die Karte steht 12° nach hinten geneigt.');
   return out.length ? `<p class="hint">${out.map(esc).join('<br>')}</p>` : '';
 }
@@ -727,6 +753,7 @@ function readme() {
     '  auftrag.json           Alle Einstellungen und die Kartendaten – im Generator mit „Auftrag laden“ wieder öffnen',
     '',
     'Kartendaten © OpenStreetMap-Mitwirkende, Lizenz ODbL (openstreetmap.org/copyright).',
+    ...(m.terrain ? [TERRAIN_CREDIT] : []),
     'Die Quellenangabe gehört ins Angebot, auf den Beileger und (eingeprägt) auf die Rückseite.',
   ].join('\r\n');
 }
