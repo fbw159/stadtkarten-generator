@@ -11,7 +11,7 @@ Ein Programm, das im Browser läuft: Ort suchen, Ausschnitt auf der Karte festle
 ### Neu in Version 1.1
 
 - **Markierung in der Kartenmitte:** Herz, Stern, Punkt oder Pin wählen schaltet die Markierung ein. Sie steht in der Kartenmitte und wandert mit, wenn der Ausschnitt verschoben wird. Auf einen festen Punkt kommt sie nur, wenn man sie auf der Karte zieht oder *Auf Suchergebnis* klickt. Liegt dieser Punkt später außerhalb des Ausschnitts, springt sie mit einem Hinweis zurück in die Mitte. (In 1.0 blieb sie am alten Suchtreffer hängen und fiel dann still weg.)
-- **Ständer für runde Karten:** statt zweier gerader Füße ein Ständer, dessen Nut dem Kreisbogen folgt.
+- **Ständer für runde Karten:** statt zweier gerader Füße ein Ständer, dessen Nut dem Kreisbogen folgt. Seine vordere Kante bleibt unter dem unteren Text, damit der im Ständer lesbar ist (gilt auch für die Standfüße).
 - **Übersichtlichere Seitenleiste:** sieben nummerierte Schritte, jeder zeigt eingeklappt seine aktuelle Wahl. Selten gebrauchte Werte stecken unter *Feineinstellungen*. Der Inhalt ist derselbe.
 - **Große Ausschnitte:** Ab etwa 1:10.000 werden die Straßen schmaler, ab 1:11.000 werden Häuser zu Blöcken zusammengefasst und Zufahrten fallen weg. Ab etwa 1:22.000 bleiben Nebenstraßen nur als Fugen zwischen den Blöcken, ab etwa 1:40.000 zeigt die Karte Siedlungsflächen statt einzelner Gebäude und nur noch Haupt- und Durchgangsstraßen. Die Seitenleiste sagt, was beim gewählten Maßstab vereinfacht wird. (In 1.0 waren die Straßen hier zu breit und die Gebäude fielen weg.)
 - **Dächer:** Sattel- und Walmdächer aus den OpenStreetMap-Angaben, sonst für Wohnhäuser und Villen angenommen. Häuser schmaler als 1 mm auf der Karte bleiben flach, dort sähe man den First nicht.
@@ -68,9 +68,13 @@ Unter *Weitere Einstellungen* liegen Höhen und Schichten, die Rückseite und *A
 
 **Schlüssellöcher:** zwei Stück im linken und rechten Rahmenschenkel, im oberen Drittel. Passend für Schrauben mit Kopf bis 8 mm Durchmesser und Schaft bis 4 mm. Schraube 3–4 mm aus der Wand stehen lassen, Rahmen aufsetzen und nach unten ziehen. Dafür braucht der Rahmen mindestens etwa 13 mm Breite.
 
-**Standfüße:** Die Rahmenunterkante steckt in einem um 12° nach hinten geneigten Schlitz; seine Breite rechnet der Generator aus der Rahmenhöhe (+0,3 mm Spiel). Die Füße liegen beim Druck auf der Seite, ohne Stützen.
+**Standfüße:** Die Rahmenunterkante steckt in einem um 12° nach hinten geneigten Schlitz; seine Breite rechnet der Generator aus der Rahmenhöhe (+0,3 mm Spiel). Die hintere Wand ist 10 mm hoch und trägt die Karte, die sich nach hinten anlehnt. Steht unten ein Text, ist die vordere Kante nur so hoch, dass sie darunter bleibt (mindestens 2 mm); der Text ist dann auch lesbar, wenn ein Fuß darunter steht. Die Füße liegen beim Druck auf der Seite, ohne Stützen.
 
-**Ständer für runde Karten:** Ein gerader Schlitz passt nicht an einen Kreis, deshalb bekommt die runde Karte einen einzigen Ständer. Seine Nut ist ein Stück des Kreisbogens (Radius der Karte + 0,3 mm Spiel), ebenfalls 12° nach hinten geneigt; die Karte steht in der Mitte 10 mm tief darin. Länge 40 bis 110 mm je nach Kartengröße, bei 190 mm Durchmesser 86 × 56 × 26 mm und etwa 28 g. Er wird ohne Stützen gedruckt; die Passung ist noch nicht im Druck erprobt.
+**Ständer für runde Karten:** Ein gerader Schlitz passt nicht an einen Kreis, deshalb bekommt die runde Karte einen einzigen Ständer. Seine Nut ist ein Stück des Kreisbogens (Radius der Karte + 0,3 mm Spiel), ebenfalls 12° nach hinten geneigt. Hinten steht die Karte 10 mm tief in der Nut; vorn ist die Kante nur so hoch, dass der untere Text frei bleibt (bei der Standardschrift etwa 2,4 mm). Länge 40 bis 110 mm je nach Kartengröße, bei 190 mm Durchmesser 86 × 56 × 24 mm und etwa 24 g. Er wird ohne Stützen gedruckt; die Passung ist noch nicht im Druck erprobt.
+
+<p><img src="_generator/tests/bilder/staender_vorn.png" width="60%" alt="Runde Karte im Ständer, Ansicht von vorn: der untere Text ROSTOCK ist über der vorderen Kante des Ständers lesbar"></p>
+
+*Runde Karte (200 mm, „ZUHAUSE“/„ROSTOCK“) im Ständer, gerechnete Ansicht von vorn. Prüfen lässt sich das mit `node tests/ansicht_staender.mjs`.*
 
 ---
 
@@ -123,7 +127,7 @@ So liegen die Farbwechsel fast nur in den 4 bis 6 Schichten direkt über dem Soc
 | Bilderrahmen 220 × 160 mm: Kartenplatte + Rahmen | ca. 75 g + 51 g | ca. 2 h 40 min + 1 h 20 min | 6 + 1 |
 | Platte 120 mm ohne Rahmen | ca. 44 g | ca. 1 h 40 min | 10 |
 | Zwei Standfüße | ca. 9 g | ca. 25 min | 0 |
-| Ständer für den Kreis | ca. 28 g | ca. 40 min | 0 |
+| Ständer für den Kreis | ca. 24 g | ca. 40 min | 0 |
 
 Die genauen Werte zeigt Bambu Studio nach dem Slicen. Für die Kalkulation (Wissensspeicher 07) bitte die echten Zeiten des ersten Probedrucks eintragen.
 
@@ -149,6 +153,7 @@ Die genauen Werte zeigt Bambu Studio nach dem Slicen. Für die Kalkulation (Wiss
 
 - **Echte OpenStreetMap-Daten** im Browser mit der Online-Fassung: Rostock-Innenstadt als Kreis mit Herz und Ständer (das Fehlerbild aus dem ersten Probelauf: alter Markierungspunkt außerhalb, Herz gewählt → Herz steht in der Mitte), Schwerin Franzosenweg (169 Häuser mit Dach), Rostock großräumig mit 6 km (27.337 Gebäude zu Blöcken, 2.894 Nebenstraßen nur als Fugen, 49 MB Daten, Modell in 21 s), Schwerin mit Gelände (36–65 m, 10 Stufen, 14 Gewässer eben) und Warnemünde mit Gelände (0–8 m, Meer eben, zweifarbig 8 Wechsel). In allen Fällen Prüfbericht ohne Fehler.
 - **13 Testvarianten** aus der künstlichen Teststadt, neu: Gelände (Quadrat und Kreis mit Bilderrahmen und Ständer), große Ausschnitte (4,5 und 9 km), Flachdächer. Alle Projektdateien mit `verify3mf.py` und lib3mf eingelesen, Netze geschlossen, keine Überschneidungen, Filamentwechsel stimmen mit `chk.py` überein, jede Platte mit PrusaSlicer fehlerfrei geschnitten (Protokoll in `_generator/tests/ergebnisse/`).
+- **Ständer und Standfüße im Gebrauch:** gerechnete Ansicht der Karte im Ständer von vorn (Bild oben): Der untere Text bleibt über der vorderen Kante lesbar. Ständer und Füße in 1.224 Kombinationen aus Kartengröße, Nutbreite, Kantenhöhe und Neigung erzeugt: jeweils ein geschlossener Körper ohne Splitter.
 - **Gelände mit ebenen Gewässern** zusätzlich mit künstlichen Höhendaten geprüft, in denen Wasser eben liegt: Meer und Fluss liegen danach auf einer Höhe, Bäche am Hang folgen dem Gelände.
 - **Dichte Teststadt** (20.500 Gebäude, 3 km): Modell in 19 s, Prüfung 14 s, ohne Fehler; in 1.0 fielen dort alle Gebäude weg.
 - **Browser-Test** (Chrome, automatisch): Suche, alle Schritte, Herz-Auswahl, Markierung nach Verschieben des Ausschnitts, Kreis mit Ständer, Gelände (nachgebildete Höhendaten), Auftrag mit Höhendaten speichern und ohne neuen Abruf laden, großer Ausschnitt mit gröberer Abfrage, überlastete Kartenserver mit erneutem Versuch, alle Downloads – ohne Seitenfehler.
@@ -175,6 +180,8 @@ node build.mjs                      # schreibt ../index.html neu
 node tests/build_variants.mjs       # Testvarianten -> out/
 python3 tests/verify_all.py         # Prüfung wie bei den anderen Modellen (manifold3d, lib3mf, PrusaSlicer)
 python3 tests/e2e.py ../index.html  # Browser-Test (Playwright + Chrome)
+node tests/pruefe_staender.mjs      # Ständer und Standfüße in vielen Größen
+node tests/ansicht_staender.mjs '{"shape":"circle","text":{"bottom":"ROSTOCK"},"mount":{"feet":true}}' ansicht.png
 ```
 
 | Datei | Inhalt |

@@ -1,6 +1,6 @@
 // shapes.js – Umrissformen (Quadrat, Rechteck, Kreis, Sechseck), Markierungen,
 // Schlüssellöcher und Standfuß-Profil. Alles zentriert um (0, 0), Maße in mm.
-import { poly2, rect2, circle2, union2, diff2, offset2, translate2, rotate2, empty2, wasm, track } from './geo.js';
+import { poly2, rect2, circle2, union2, diff2, offset2, translate2, rotate2, empty2, wasm, track, clean2 } from './geo.js';
 
 const SQ3 = Math.sqrt(3);
 
@@ -118,7 +118,7 @@ export function keyholeProfile(kind, cx, cy, rotDeg = 0) {
 // ---------------------------------------------------------------------------
 // Standfuß: Seitenprofil (x = Tiefe von vorn nach hinten, y = Höhe)
 // ---------------------------------------------------------------------------
-export function footProfile({ slotW, tilt = 12, depth = 10, floor = 3, wall = 3.2, length = 56, base = 4.5 }) {
+export function footProfile({ slotW, tilt = 12, depth = 10, front = depth, floor = 3, wall = 3.2, length = 56, base = 4.5 }) {
   const b = (tilt * Math.PI) / 180;
   const u = [Math.sin(b), Math.cos(b)]; // Schlitzachse (nach hinten geneigt)
   const n = [Math.cos(b), -Math.sin(b)]; // quer zum Schlitz
@@ -128,12 +128,16 @@ export function footProfile({ slotW, tilt = 12, depth = 10, floor = 3, wall = 3.
   const block = poly2([[P(-half, -floor), P(half, -floor), P(half, depth), P(-half, depth)]]);
   const foot = rect2(length, base, length / 2, base / 2);
   let body = track(wasm().CrossSection.hull([block, foot]));
+  // Vordere Nutwand nur `front` hoch: Sie verdeckt sonst den unteren Text auf dem Rahmen.
+  // Halt gibt die hintere Wand – die Karte lehnt sich nach hinten an.
+  if (front < depth) body = diff2(body, poly2([[P(-length - 20, front), P(-slotW / 2, front), P(-slotW / 2, depth + 40), P(-length - 20, depth + 40)]]));
   // Ecken runden
   body = offset2(offset2(body, -1.6, 'Round', 32), 1.6, 'Round', 32);
   // Unterseite wieder gerade abschneiden (Rundung darf nicht unter y = 0 reichen)
   body = diff2(body, rect2(length * 3, 10, length / 2, -5));
   const slot = poly2([[P(-slotW / 2, 0), P(slotW / 2, 0), P(slotW / 2, depth + 40), P(-slotW / 2, depth + 40)]]);
-  const prof = diff2(body, slot);
+  // winzige Reststücke aus den Schnitten entfernen
+  const prof = clean2(diff2(body, slot), 0.05);
   return { prof, slotBase: [xs, ys], axis: u, across: n };
 }
 
@@ -143,7 +147,7 @@ export function footProfile({ slotW, tilt = 12, depth = 10, floor = 3, wall = 3.
  * R = Außenradius der Karte (mm), slotW = Nutbreite (Kartendicke + Spiel).
  * Rückgabe: { m: Manifold in Millimetern (Unterseite z = 0, Länge entlang x), length, height }.
  */
-export function cradleSolid({ R, slotW, tilt = 12, depth = 10, floor = 3, wall = 3.2, footLen = 56, base = 4.5, clr = 0.3 }) {
+export function cradleSolid({ R, slotW, tilt = 12, depth = 10, front = depth, floor = 3, wall = 3.2, footLen = 56, base = 4.5, clr = 0.3 }) {
   const W = wasm();
   const b = (tilt * Math.PI) / 180;
   const u = [Math.sin(b), Math.cos(b)], n = [Math.cos(b), -Math.sin(b)];
@@ -172,8 +176,18 @@ export function cradleSolid({ R, slotW, tilt = 12, depth = 10, floor = 3, wall =
   const groove = track(track(W.Manifold.cylinder(slotW, Rc, Rc, 512, true).rotate([rotX, 0, 0])).translate(C));
   m = track(m.subtract(inner));
   m = track(m.subtract(groove));
+  // Vordere Nutwand niedriger (nur `front` mm über den Rand), damit der untere Text lesbar bleibt:
+  // Zylinder mit Radius R − front über alles vor der Nut (auch die schräge Vorderseite bis zum Fuß)
+  if (front < depth) {
+    // endet 0,5 mm in der Nut statt genau auf ihrer Vorderfläche (gleiche Ebenen ergeben Splitter)
+    const s0 = -(footLen + half + 10), s1 = -slotW / 2 + 0.5, sm = (s0 + s1) / 2;
+    const Rf = R - front;
+    const cut = track(track(W.Manifold.cylinder(s1 - s0, Rf, Rf, 512, true).rotate([rotX, 0, 0])).translate([C[0], C[1] + n[0] * sm, C[2] + n[1] * sm]));
+    m = track(m.subtract(cut));
+  }
   const bb = m.boundingBox();
-  return { m, length: Lb, height: bb.max[2], depth: bb.max[1] - bb.min[1] };
+  // center/up/normal: Lage der Karte im Ständer (für Ansichten und Tests)
+  return { m, length: Lb, height: bb.max[2], depth: bb.max[1] - bb.min[1], center: C, up: [0, u[0], u[1]], normal: [0, n[0], n[1]], front };
 }
 
 export { empty2 };

@@ -10,7 +10,7 @@ lib3mf: A_einfarbig.3mf: build-items=1 meshes=8 tris=86948 komponenten-objekte=1
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
     (32935, 'Invalid Attribute in namespace.')
-   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 52 | dünne Stellen 27 Schichten | Wechsel py 0 / js 0 | Scan 5.9 s | Prusa {'rc': 0, 'time_s': 12470, 'g': 118.17}
+   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 52 | dünne Stellen 27 Schichten | Wechsel py 0 / js 0 | Scan 4.9 s | Prusa {'rc': 0, 'time_s': 12470, 'g': 118.17}
       Überhang (0.7, 0.12, 0.38, (93.1, 123.4, 93.5, 123.8))
       Überhang (0.7, 0.12, 0.38, (89.0, 123.4, 89.4, 123.8))
       Überhang (0.7, 0.12, 0.38, (119.6, 124.5, 120.0, 124.9))
@@ -35,7 +35,7 @@ lib3mf: A_inland.3mf: build-items=1 meshes=7 tris=55264 komponenten-objekte=1 ne
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
     (32935, 'Invalid Attribute in namespace.')
-   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 49 | dünne Stellen 33 Schichten | Wechsel py 8 / js 8 | Scan 4.1 s | Prusa {'rc': 0, 'time_s': 14330, 'g': 123.86}
+   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 49 | dünne Stellen 33 Schichten | Wechsel py 8 / js 8 | Scan 3.2 s | Prusa {'rc': 0, 'time_s': 14330, 'g': 123.86}
       Überhang (0.7, 0.12, 0.38, (93.6, 139.4, 94.0, 139.8))
       Überhang (0.7, 0.12, 0.38, (89.7, 139.4, 90.0, 139.8))
       Überhang (0.7, 0.12, 0.38, (120.1, 140.5, 120.5, 140.9))
@@ -49,8 +49,8 @@ lib3mf: A_inland.3mf: build-items=1 meshes=7 tris=55264 komponenten-objekte=1 ne
       dünn (3.3, 1, 13.535)
 
 ===== A_kreis =====
-[OK ] A_kreis.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 2, 'objects': 2, 'parts': 11, 'triangles': 108550}
-lib3mf: A_kreis.3mf: build-items=2 meshes=11 tris=108550 komponenten-objekte=2 netze_ok=True warnungen=9
+[OK ] A_kreis.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 2, 'objects': 2, 'parts': 11, 'triangles': 108694}
+lib3mf: A_kreis.3mf: build-items=2 meshes=11 tris=108694 komponenten-objekte=2 netze_ok=True warnungen=9
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
@@ -60,7 +60,7 @@ lib3mf: A_kreis.3mf: build-items=2 meshes=11 tris=108550 komponenten-objekte=2 n
     (32946, 'Unknown Model Metadata.')
     (32935, 'Invalid Attribute in namespace.')
     (32935, 'Invalid Attribute in namespace.')
-   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 52 | dünne Stellen 29 Schichten | Wechsel py 10 / js 10 | Scan 5.3 s | Prusa {'rc': 0, 'time_s': 9183, 'g': 84.88}
+   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 52 | dünne Stellen 29 Schichten | Wechsel py 10 / js 10 | Scan 4.6 s | Prusa {'rc': 0, 'time_s': 9181, 'g': 84.88}
       Überhang (0.7, 0.12, 0.38, (88.6, 134.4, 89.0, 134.8))
       Überhang (0.7, 0.12, 0.38, (92.6, 134.4, 93.0, 134.8))
       Überhang (0.7, 0.12, 0.38, (119.1, 135.5, 119.5, 135.9))
@@ -72,13 +72,13 @@ lib3mf: A_kreis.3mf: build-items=2 meshes=11 tris=108550 komponenten-objekte=2 n
       dünn (2.5, 1, 0.858)
       dünn (2.7, 1, 0.858)
       dünn (2.9, 1, 0.858)
-   Platte 2 Ständer: Überschneidungen keine | Überhänge 0 | dünne Stellen 13 Schichten | Wechsel py 0 / js 0 | Scan 0.2 s | Prusa {'rc': 0, 'time_s': 2321, 'g': 24.96}
-      dünn (12.3, 1, 1.212)
-      dünn (12.5, 1, 0.631)
-      dünn (12.7, 1, 0.545)
-      dünn (12.9, 1, 0.503)
-      dünn (13.1, 1, 0.499)
-      dünn (13.3, 1, 0.47)
+   Platte 2 Ständer: Überschneidungen keine | Überhänge 0 | dünne Stellen 19 Schichten | Wechsel py 0 / js 0 | Scan 0.2 s | Prusa {'rc': 0, 'time_s': 2202, 'g': 22.05}
+      dünn (10.1, 1, 0.522)
+      dünn (12.1, 1, 0.417)
+      dünn (12.3, 1, 1.297)
+      dünn (12.5, 1, 0.713)
+      dünn (12.7, 1, 0.623)
+      dünn (12.9, 1, 0.578)
 
 ===== A_meer =====
 [OK ] A_meer.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 1, 'objects': 1, 'parts': 8, 'triangles': 38980}
@@ -91,7 +91,7 @@ lib3mf: A_meer.3mf: build-items=1 meshes=8 tris=38980 komponenten-objekte=1 netz
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
     (32935, 'Invalid Attribute in namespace.')
-   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 51 | dünne Stellen 19 Schichten | Wechsel py 7 / js 7 | Scan 2.3 s | Prusa {'rc': 0, 'time_s': 8924, 'g': 109.9}
+   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 51 | dünne Stellen 19 Schichten | Wechsel py 7 / js 7 | Scan 2.0 s | Prusa {'rc': 0, 'time_s': 8924, 'g': 109.9}
       Überhang (0.7, 0.12, 0.38, (92.9, 139.4, 93.3, 139.8))
       Überhang (0.7, 0.12, 0.38, (88.9, 139.4, 89.2, 139.8))
       Überhang (0.7, 0.12, 0.38, (119.5, 140.5, 119.9, 140.9))
@@ -105,8 +105,8 @@ lib3mf: A_meer.3mf: build-items=1 meshes=8 tris=38980 komponenten-objekte=1 netz
       dünn (3.7, 1, 2.029)
 
 ===== A_quadrat =====
-[OK ] A_quadrat.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 2, 'objects': 3, 'parts': 12, 'triangles': 94768}
-lib3mf: A_quadrat.3mf: build-items=3 meshes=12 tris=94768 komponenten-objekte=3 netze_ok=True warnungen=10
+[OK ] A_quadrat.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 2, 'objects': 3, 'parts': 12, 'triangles': 94784}
+lib3mf: A_quadrat.3mf: build-items=3 meshes=12 tris=94784 komponenten-objekte=3 netze_ok=True warnungen=10
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
@@ -117,7 +117,7 @@ lib3mf: A_quadrat.3mf: build-items=3 meshes=12 tris=94768 komponenten-objekte=3 
     (32935, 'Invalid Attribute in namespace.')
     (32935, 'Invalid Attribute in namespace.')
     (32935, 'Invalid Attribute in namespace.')
-   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 52 | dünne Stellen 30 Schichten | Wechsel py 10 / js 10 | Scan 6.4 s | Prusa {'rc': 0, 'time_s': 12599, 'g': 118.59}
+   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 52 | dünne Stellen 30 Schichten | Wechsel py 10 / js 10 | Scan 6.0 s | Prusa {'rc': 0, 'time_s': 12600, 'g': 118.59}
       Überhang (0.7, 0.12, 0.38, (93.1, 139.4, 93.5, 139.8))
       Überhang (0.7, 0.12, 0.38, (89.0, 139.4, 89.4, 139.8))
       Überhang (0.7, 0.12, 0.38, (119.6, 140.5, 120.0, 140.9))
@@ -129,7 +129,7 @@ lib3mf: A_quadrat.3mf: build-items=3 meshes=12 tris=94768 komponenten-objekte=3 
       dünn (2.5, 1, 0.538)
       dünn (2.7, 1, 0.538)
       dünn (2.9, 1, 0.538)
-   Platte 2 Standfüße: Überschneidungen keine | Überhänge 0 | dünne Stellen 0 Schichten | Wechsel py 0 / js 0 | Scan 0.1 s | Prusa {'rc': 0, 'time_s': 845, 'g': 8.53}
+   Platte 2 Standfüße: Überschneidungen keine | Überhänge 0 | dünne Stellen 0 Schichten | Wechsel py 0 / js 0 | Scan 0.1 s | Prusa {'rc': 0, 'time_s': 807, 'g': 7.58}
 
 ===== A_sechseck =====
 [OK ] A_sechseck.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 1, 'objects': 1, 'parts': 8, 'triangles': 78732}
@@ -142,7 +142,7 @@ lib3mf: A_sechseck.3mf: build-items=1 meshes=8 tris=78732 komponenten-objekte=1 
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
     (32935, 'Invalid Attribute in namespace.')
-   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 50 | dünne Stellen 28 Schichten | Wechsel py 10 / js 10 | Scan 4.3 s | Prusa {'rc': 0, 'time_s': 9232, 'g': 86.17}
+   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 50 | dünne Stellen 28 Schichten | Wechsel py 10 / js 10 | Scan 3.9 s | Prusa {'rc': 0, 'time_s': 9232, 'g': 86.17}
       Überhang (0.7, 0.12, 0.38, (90.4, 130.4, 90.8, 130.7))
       Überhang (0.7, 0.12, 0.38, (94.5, 130.4, 94.9, 130.7))
       Überhang (0.7, 0.12, 0.38, (121.0, 131.4, 121.4, 131.8))
@@ -168,7 +168,7 @@ lib3mf: B_rechteck.3mf: build-items=4 meshes=10 tris=77048 komponenten-objekte=4
     (32935, 'Invalid Attribute in namespace.')
     (32935, 'Invalid Attribute in namespace.')
     (32935, 'Invalid Attribute in namespace.')
-   Platte 1 Kartenplatte: Überschneidungen keine | Überhänge 50 | dünne Stellen 21 Schichten | Wechsel py 6 / js 6 | Scan 3.3 s | Prusa {'rc': 0, 'time_s': 7105, 'g': 67.88}
+   Platte 1 Kartenplatte: Überschneidungen keine | Überhänge 50 | dünne Stellen 21 Schichten | Wechsel py 6 / js 6 | Scan 2.8 s | Prusa {'rc': 0, 'time_s': 7107, 'g': 67.88}
       Überhang (0.7, 0.12, 0.38, (94.2, 123.1, 94.6, 123.5))
       Überhang (0.7, 0.12, 0.38, (88.6, 123.1, 89.0, 123.5))
       Überhang (0.7, 0.12, 0.38, (120.8, 124.2, 121.1, 124.6))
@@ -180,7 +180,7 @@ lib3mf: B_rechteck.3mf: build-items=4 meshes=10 tris=77048 komponenten-objekte=4
       dünn (2.5, 1, 0.563)
       dünn (2.7, 1, 0.563)
       dünn (2.9, 1, 0.563)
-   Platte 2 Rahmen: Überschneidungen keine | Überhänge 2 | dünne Stellen 3 Schichten | Wechsel py 1 / js 1 | Scan 0.3 s | Prusa {'rc': 0, 'time_s': 4041, 'g': 48.04}
+   Platte 2 Rahmen: Überschneidungen keine | Überhänge 2 | dünne Stellen 3 Schichten | Wechsel py 1 / js 1 | Scan 0.2 s | Prusa {'rc': 0, 'time_s': 4041, 'g': 48.04}
       Überhang (4.9, 125.57, 8.17, (226.9, 188.9, 235.1, 206.1))
       Überhang (4.9, 125.57, 8.17, (20.9, 188.9, 29.1, 206.1))
       dünn (8.3, 3, 0.856)
@@ -199,7 +199,7 @@ lib3mf: C_ohne.3mf: build-items=1 meshes=8 tris=35424 komponenten-objekte=1 netz
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
     (32935, 'Invalid Attribute in namespace.')
-   Platte 1 Kartenplatte: Überschneidungen keine | Überhänge 0 | dünne Stellen 21 Schichten | Wechsel py 10 / js 10 | Scan 1.9 s | Prusa {'rc': 0, 'time_s': 3640, 'g': 37.43}
+   Platte 1 Kartenplatte: Überschneidungen keine | Überhänge 0 | dünne Stellen 21 Schichten | Wechsel py 10 / js 10 | Scan 1.7 s | Prusa {'rc': 0, 'time_s': 3640, 'g': 37.43}
       dünn (0.1, 1, 9.132)
       dünn (0.3, 1, 9.132)
       dünn (0.5, 1, 9.132)
@@ -208,8 +208,8 @@ lib3mf: C_ohne.3mf: build-items=1 meshes=8 tris=35424 komponenten-objekte=1 netz
       dünn (3.7, 1, 8.437)
 
 ===== D_gelaende =====
-[OK ] D_gelaende.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 2, 'objects': 3, 'parts': 12, 'triangles': 235664}
-lib3mf: D_gelaende.3mf: build-items=3 meshes=12 tris=235664 komponenten-objekte=3 netze_ok=True warnungen=10
+[OK ] D_gelaende.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 2, 'objects': 3, 'parts': 12, 'triangles': 240344}
+lib3mf: D_gelaende.3mf: build-items=3 meshes=12 tris=240344 komponenten-objekte=3 netze_ok=True warnungen=10
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
@@ -220,24 +220,24 @@ lib3mf: D_gelaende.3mf: build-items=3 meshes=12 tris=235664 komponenten-objekte=
     (32935, 'Invalid Attribute in namespace.')
     (32935, 'Invalid Attribute in namespace.')
     (32935, 'Invalid Attribute in namespace.')
-   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 79 | dünne Stellen 137 Schichten | Wechsel py 82 / js 82 | Scan 30.7 s | Prusa {'rc': 0, 'time_s': 15863, 'g': 144.4}
-      Überhang (0.7, 0.12, 0.38, (163.8, 143.1, 164.2, 143.5))
-      Überhang (0.7, 0.18, 0.39, (96.1, 142.4, 96.5, 143.5))
-      Überhang (0.7, 0.12, 0.38, (110.6, 144.2, 111.0, 144.5))
-      Überhang (0.7, 0.12, 0.38, (163.8, 144.7, 164.2, 145.1))
-      Überhang (0.7, 0.6, 0.37, (166.4, 143.1, 166.9, 145.2))
-      dünn (0.1, 1, 10.385)
-      dünn (0.3, 1, 10.385)
-      dünn (0.5, 1, 10.385)
+   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 84 | dünne Stellen 137 Schichten | Wechsel py 82 / js 82 | Scan 25.9 s | Prusa {'rc': 0, 'time_s': 15917, 'g': 144.44}
+      Überhang (0.7, 0.12, 0.38, (175.3, 143.1, 175.7, 143.5))
+      Überhang (0.7, 0.18, 0.39, (126.1, 142.4, 126.5, 143.5))
+      Überhang (0.7, 0.18, 0.39, (95.2, 142.4, 95.6, 143.5))
+      Überhang (0.7, 0.12, 0.38, (175.3, 144.7, 175.7, 145.1))
+      Überhang (0.7, 0.6, 0.37, (177.9, 143.1, 178.4, 145.2))
+      dünn (0.1, 1, 9.772)
+      dünn (0.3, 1, 9.772)
+      dünn (0.5, 1, 9.772)
       dünn (2.5, 1, 7.262)
       dünn (2.5, 2, 4.254)
       dünn (2.7, 1, 7.262)
-   Platte 2 Standfüße: Überschneidungen keine | Überhänge 0 | dünne Stellen 0 Schichten | Wechsel py 0 / js 0 | Scan 0.1 s | Prusa {'rc': 0, 'time_s': 865, 'g': 8.4}
+   Platte 2 Standfüße: Überschneidungen keine | Überhänge 0 | dünne Stellen 0 Schichten | Wechsel py 0 / js 0 | Scan 0.0 s | Prusa {'rc': 0, 'time_s': 820, 'g': 7.35}
 
 ===== D_gelaende_kreis =====
-[OK ] D_gelaende_kreis.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 3, 'objects': 3, 'parts': 9, 'triangles': 207926}
+[OK ] D_gelaende_kreis.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 3, 'objects': 3, 'parts': 9, 'triangles': 210694}
    Hinweis: /3D/Objects/object_1.model#1: 8 entartete Dreiecke
-lib3mf: D_gelaende_kreis.3mf: build-items=3 meshes=9 tris=207926 komponenten-objekte=3 netze_ok=True warnungen=10
+lib3mf: D_gelaende_kreis.3mf: build-items=3 meshes=9 tris=210694 komponenten-objekte=3 netze_ok=True warnungen=10
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
@@ -248,19 +248,19 @@ lib3mf: D_gelaende_kreis.3mf: build-items=3 meshes=9 tris=207926 komponenten-obj
     (32935, 'Invalid Attribute in namespace.')
     (32935, 'Invalid Attribute in namespace.')
     (32935, 'Invalid Attribute in namespace.')
-   Platte 1 Kartenplatte: Überschneidungen keine | Überhänge 77 | dünne Stellen 165 Schichten | Wechsel py 75 / js 75 | Scan 16.9 s | Prusa {'rc': 0, 'time_s': 8882, 'g': 72.78}
-      Überhang (0.7, 0.12, 0.38, (164.5, 123.8, 164.9, 124.2))
-      Überhang (0.7, 0.18, 0.39, (96.8, 123.1, 97.2, 124.2))
-      Überhang (0.7, 0.12, 0.38, (111.3, 124.9, 111.7, 125.2))
-      Überhang (0.7, 0.12, 0.38, (164.5, 125.4, 164.9, 125.8))
-      Überhang (0.7, 0.6, 0.37, (167.1, 123.8, 167.6, 125.9))
-      dünn (0.1, 1, 10.428)
-      dünn (0.3, 1, 10.428)
-      dünn (0.5, 1, 10.428)
+   Platte 1 Kartenplatte: Überschneidungen keine | Überhänge 20 | dünne Stellen 165 Schichten | Wechsel py 75 / js 75 | Scan 13.9 s | Prusa {'rc': 0, 'time_s': 8871, 'g': 72.76}
+      Überhang (0.7, 0.45, 0.35, (141.0, 124.4, 141.4, 126.2))
+      Überhang (0.7, 0.45, 0.35, (91.1, 124.4, 91.5, 126.2))
+      Überhang (0.7, 0.45, 0.35, (89.2, 124.4, 89.6, 126.2))
+      Überhang (0.7, 1.48, 0.38, (184.2, 124.4, 186.0, 126.9))
+      Überhang (0.7, 0.88, 0.36, (169.0, 124.4, 170.4, 126.9))
+      dünn (0.1, 1, 9.87)
+      dünn (0.3, 1, 9.87)
+      dünn (0.5, 1, 9.87)
       dünn (2.5, 1, 6.406)
       dünn (2.5, 2, 3.714)
       dünn (2.7, 1, 6.406)
-   Platte 2 Rahmen: Überschneidungen keine | Überhänge 2 | dünne Stellen 0 Schichten | Wechsel py 1 / js 1 | Scan 0.5 s | Prusa {'rc': 0, 'time_s': 4010, 'g': 50.34}
+   Platte 2 Rahmen: Überschneidungen keine | Überhänge 2 | dünne Stellen 0 Schichten | Wechsel py 1 / js 1 | Scan 0.6 s | Prusa {'rc': 0, 'time_s': 4010, 'g': 50.34}
       Überhang (4.9, 125.57, 8.17, (208.4, 138.9, 216.6, 156.1))
       Überhang (4.9, 125.57, 8.17, (37.4, 138.9, 45.6, 156.1))
    Platte 3 Ständer: Überschneidungen keine | Überhänge 0 | dünne Stellen 20 Schichten | Wechsel py 0 / js 0 | Scan 0.2 s | Prusa {'rc': 0, 'time_s': 2350, 'g': 24.38}
@@ -283,7 +283,7 @@ lib3mf: E_gross.3mf: build-items=1 meshes=9 tris=59444 komponenten-objekte=1 net
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
     (32935, 'Invalid Attribute in namespace.')
-   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 53 | dünne Stellen 12 Schichten | Wechsel py 10 / js 10 | Scan 2.7 s | Prusa {'rc': 0, 'time_s': 9412, 'g': 111.54}
+   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 53 | dünne Stellen 12 Schichten | Wechsel py 10 / js 10 | Scan 2.2 s | Prusa {'rc': 0, 'time_s': 9413, 'g': 111.54}
       Überhang (0.7, 0.12, 0.38, (87.9, 139.4, 88.3, 139.8))
       Überhang (0.7, 0.12, 0.38, (94.5, 139.4, 94.9, 139.8))
       Überhang (0.7, 0.12, 0.38, (121.0, 140.5, 121.4, 140.9))
@@ -308,7 +308,7 @@ lib3mf: E_sehrgross.3mf: build-items=1 meshes=8 tris=38052 komponenten-objekte=1
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
     (32935, 'Invalid Attribute in namespace.')
-   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 2 | dünne Stellen 10 Schichten | Wechsel py 5 / js 5 | Scan 1.9 s | Prusa {'rc': 0, 'time_s': 5907, 'g': 72.53}
+   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 2 | dünne Stellen 10 Schichten | Wechsel py 5 / js 5 | Scan 1.6 s | Prusa {'rc': 0, 'time_s': 5907, 'g': 72.53}
       Überhang (4.9, 125.57, 8.17, (196.9, 188.9, 205.1, 206.1))
       Überhang (4.9, 125.57, 8.17, (50.9, 188.9, 59.1, 206.1))
       dünn (0.1, 1, 7.865)
@@ -329,7 +329,7 @@ lib3mf: F_flachdach.3mf: build-items=1 meshes=8 tris=109912 komponenten-objekte=
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
     (32935, 'Invalid Attribute in namespace.')
-   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 52 | dünne Stellen 28 Schichten | Wechsel py 10 / js 10 | Scan 10.8 s | Prusa {'rc': 0, 'time_s': 12610, 'g': 118.28}
+   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 52 | dünne Stellen 28 Schichten | Wechsel py 10 / js 10 | Scan 9.2 s | Prusa {'rc': 0, 'time_s': 12609, 'g': 118.28}
       Überhang (0.7, 0.12, 0.38, (93.1, 139.4, 93.5, 139.8))
       Überhang (0.7, 0.12, 0.38, (89.0, 139.4, 89.4, 139.8))
       Überhang (0.7, 0.12, 0.38, (119.6, 140.5, 120.0, 140.9))
@@ -341,13 +341,106 @@ lib3mf: F_flachdach.3mf: build-items=1 meshes=8 tris=109912 komponenten-objekte=
       dünn (2.5, 1, 0.499)
       dünn (2.7, 1, 0.499)
       dünn (2.9, 1, 0.499)
+fertig 0
 
 
-===== Nachprüfung D_gelaende und D_gelaende_kreis nach Änderung der Rückseiten-Quellenangabe =====
+===== Nachprüfung der Varianten mit Ständer bzw. Standfüßen nach der Änderung der vorderen Kante =====
+
+===== A_quadrat =====
+[OK ] A_quadrat.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 2, 'objects': 3, 'parts': 12, 'triangles': 94784}
+lib3mf: A_quadrat.3mf: build-items=3 meshes=12 tris=94784 komponenten-objekte=3 netze_ok=True warnungen=10
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32935, 'Invalid Attribute in namespace.')
+    (32935, 'Invalid Attribute in namespace.')
+    (32935, 'Invalid Attribute in namespace.')
+   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 52 | dünne Stellen 30 Schichten | Wechsel py 10 / js 10 | Scan 5.8 s | Prusa {'rc': 0, 'time_s': 12600, 'g': 118.59}
+      Überhang (0.7, 0.12, 0.38, (93.1, 139.4, 93.5, 139.8))
+      Überhang (0.7, 0.12, 0.38, (89.0, 139.4, 89.4, 139.8))
+      Überhang (0.7, 0.12, 0.38, (119.6, 140.5, 120.0, 140.9))
+      Überhang (0.7, 0.12, 0.38, (93.1, 141.0, 93.5, 141.4))
+      Überhang (0.7, 0.95, 0.48, (103.3, 139.4, 104.6, 142.1))
+      dünn (0.1, 1, 7.609)
+      dünn (0.3, 1, 7.609)
+      dünn (0.5, 1, 7.609)
+      dünn (2.5, 1, 0.538)
+      dünn (2.7, 1, 0.538)
+      dünn (2.9, 1, 0.538)
+   Platte 2 Standfüße: Überschneidungen keine | Überhänge 0 | dünne Stellen 0 Schichten | Wechsel py 0 / js 0 | Scan 0.1 s | Prusa {'rc': 0, 'time_s': 807, 'g': 7.58}
+
+===== A_kreis =====
+[OK ] A_kreis.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 2, 'objects': 2, 'parts': 11, 'triangles': 108694}
+lib3mf: A_kreis.3mf: build-items=2 meshes=11 tris=108694 komponenten-objekte=2 netze_ok=True warnungen=9
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32935, 'Invalid Attribute in namespace.')
+    (32935, 'Invalid Attribute in namespace.')
+   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 52 | dünne Stellen 29 Schichten | Wechsel py 10 / js 10 | Scan 4.7 s | Prusa {'rc': 0, 'time_s': 9183, 'g': 84.88}
+      Überhang (0.7, 0.12, 0.38, (88.6, 134.4, 89.0, 134.8))
+      Überhang (0.7, 0.12, 0.38, (92.6, 134.4, 93.0, 134.8))
+      Überhang (0.7, 0.12, 0.38, (119.1, 135.5, 119.5, 135.9))
+      Überhang (0.7, 0.12, 0.38, (92.6, 136.0, 93.0, 136.4))
+      Überhang (0.7, 0.95, 0.48, (102.8, 134.4, 104.1, 137.1))
+      dünn (0.1, 1, 7.651)
+      dünn (0.3, 1, 7.651)
+      dünn (0.5, 1, 7.651)
+      dünn (2.5, 1, 0.858)
+      dünn (2.7, 1, 0.858)
+      dünn (2.9, 1, 0.858)
+   Platte 2 Ständer: Überschneidungen keine | Überhänge 0 | dünne Stellen 19 Schichten | Wechsel py 0 / js 0 | Scan 0.2 s | Prusa {'rc': 0, 'time_s': 2202, 'g': 22.05}
+      dünn (10.1, 1, 0.522)
+      dünn (12.1, 1, 0.417)
+      dünn (12.3, 1, 1.297)
+      dünn (12.5, 1, 0.713)
+      dünn (12.7, 1, 0.623)
+      dünn (12.9, 1, 0.578)
+
+===== B_rechteck =====
+[OK ] B_rechteck.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 3, 'objects': 4, 'parts': 10, 'triangles': 77048}
+lib3mf: B_rechteck.3mf: build-items=4 meshes=10 tris=77048 komponenten-objekte=4 netze_ok=True warnungen=11
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32946, 'Unknown Model Metadata.')
+    (32935, 'Invalid Attribute in namespace.')
+    (32935, 'Invalid Attribute in namespace.')
+    (32935, 'Invalid Attribute in namespace.')
+   Platte 1 Kartenplatte: Überschneidungen keine | Überhänge 50 | dünne Stellen 21 Schichten | Wechsel py 6 / js 6 | Scan 2.7 s | Prusa {'rc': 0, 'time_s': 7105, 'g': 67.88}
+      Überhang (0.7, 0.12, 0.38, (94.2, 123.1, 94.6, 123.5))
+      Überhang (0.7, 0.12, 0.38, (88.6, 123.1, 89.0, 123.5))
+      Überhang (0.7, 0.12, 0.38, (120.8, 124.2, 121.1, 124.6))
+      Überhang (0.7, 0.12, 0.38, (94.2, 124.7, 94.6, 125.1))
+      Überhang (0.7, 0.95, 0.48, (104.4, 123.1, 105.7, 125.8))
+      dünn (0.1, 1, 7.657)
+      dünn (0.3, 1, 7.657)
+      dünn (0.5, 1, 7.657)
+      dünn (2.5, 1, 0.563)
+      dünn (2.7, 1, 0.563)
+      dünn (2.9, 1, 0.563)
+   Platte 2 Rahmen: Überschneidungen keine | Überhänge 2 | dünne Stellen 3 Schichten | Wechsel py 1 / js 1 | Scan 0.2 s | Prusa {'rc': 0, 'time_s': 4041, 'g': 48.04}
+      Überhang (4.9, 125.57, 8.17, (226.9, 188.9, 235.1, 206.1))
+      Überhang (4.9, 125.57, 8.17, (20.9, 188.9, 29.1, 206.1))
+      dünn (8.3, 3, 0.856)
+      dünn (8.5, 3, 0.856)
+      dünn (8.7, 3, 0.856)
+   Platte 3 Standfüße: Überschneidungen keine | Überhänge 0 | dünne Stellen 0 Schichten | Wechsel py 0 / js 0 | Scan 0.1 s | Prusa {'rc': 0, 'time_s': 843, 'g': 8.49}
 
 ===== D_gelaende =====
-[OK ] D_gelaende.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 2, 'objects': 3, 'parts': 12, 'triangles': 240328}
-lib3mf: D_gelaende.3mf: build-items=3 meshes=12 tris=240328 komponenten-objekte=3 netze_ok=True warnungen=10
+[OK ] D_gelaende.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 2, 'objects': 3, 'parts': 12, 'triangles': 240344}
+lib3mf: D_gelaende.3mf: build-items=3 meshes=12 tris=240344 komponenten-objekte=3 netze_ok=True warnungen=10
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
     (32946, 'Unknown Model Metadata.')
@@ -358,7 +451,7 @@ lib3mf: D_gelaende.3mf: build-items=3 meshes=12 tris=240328 komponenten-objekte=
     (32935, 'Invalid Attribute in namespace.')
     (32935, 'Invalid Attribute in namespace.')
     (32935, 'Invalid Attribute in namespace.')
-   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 84 | dünne Stellen 137 Schichten | Wechsel py 82 / js 82 | Scan 22.8 s | Prusa {'rc': 0, 'time_s': 15917, 'g': 144.44}
+   Platte 1 Stadtkarte: Überschneidungen keine | Überhänge 84 | dünne Stellen 137 Schichten | Wechsel py 82 / js 82 | Scan 25.2 s | Prusa {'rc': 0, 'time_s': 15917, 'g': 144.44}
       Überhang (0.7, 0.12, 0.38, (175.3, 143.1, 175.7, 143.5))
       Überhang (0.7, 0.18, 0.39, (126.1, 142.4, 126.5, 143.5))
       Überhang (0.7, 0.18, 0.39, (95.2, 142.4, 95.6, 143.5))
@@ -370,7 +463,7 @@ lib3mf: D_gelaende.3mf: build-items=3 meshes=12 tris=240328 komponenten-objekte=
       dünn (2.5, 1, 7.262)
       dünn (2.5, 2, 4.254)
       dünn (2.7, 1, 7.262)
-   Platte 2 Standfüße: Überschneidungen keine | Überhänge 0 | dünne Stellen 0 Schichten | Wechsel py 0 / js 0 | Scan 0.0 s | Prusa {'rc': 0, 'time_s': 865, 'g': 8.4}
+   Platte 2 Standfüße: Überschneidungen keine | Überhänge 0 | dünne Stellen 0 Schichten | Wechsel py 0 / js 0 | Scan 0.1 s | Prusa {'rc': 0, 'time_s': 820, 'g': 7.35}
 
 ===== D_gelaende_kreis =====
 [OK ] D_gelaende_kreis.3mf: {'version': [2, 0, 3, 54], 'filaments': 4, 'filaments_used': [1, 2, 3, 4], 'plates': 3, 'objects': 3, 'parts': 9, 'triangles': 210694}
@@ -386,7 +479,7 @@ lib3mf: D_gelaende_kreis.3mf: build-items=3 meshes=9 tris=210694 komponenten-obj
     (32935, 'Invalid Attribute in namespace.')
     (32935, 'Invalid Attribute in namespace.')
     (32935, 'Invalid Attribute in namespace.')
-   Platte 1 Kartenplatte: Überschneidungen keine | Überhänge 20 | dünne Stellen 165 Schichten | Wechsel py 75 / js 75 | Scan 12.9 s | Prusa {'rc': 0, 'time_s': 8871, 'g': 72.76}
+   Platte 1 Kartenplatte: Überschneidungen keine | Überhänge 20 | dünne Stellen 165 Schichten | Wechsel py 75 / js 75 | Scan 15.6 s | Prusa {'rc': 0, 'time_s': 8871, 'g': 72.76}
       Überhang (0.7, 0.45, 0.35, (141.0, 124.4, 141.4, 126.2))
       Überhang (0.7, 0.45, 0.35, (91.1, 124.4, 91.5, 126.2))
       Überhang (0.7, 0.45, 0.35, (89.2, 124.4, 89.6, 126.2))
@@ -398,7 +491,7 @@ lib3mf: D_gelaende_kreis.3mf: build-items=3 meshes=9 tris=210694 komponenten-obj
       dünn (2.5, 1, 6.406)
       dünn (2.5, 2, 3.714)
       dünn (2.7, 1, 6.406)
-   Platte 2 Rahmen: Überschneidungen keine | Überhänge 2 | dünne Stellen 0 Schichten | Wechsel py 1 / js 1 | Scan 0.4 s | Prusa {'rc': 0, 'time_s': 4010, 'g': 50.34}
+   Platte 2 Rahmen: Überschneidungen keine | Überhänge 2 | dünne Stellen 0 Schichten | Wechsel py 1 / js 1 | Scan 0.5 s | Prusa {'rc': 0, 'time_s': 4010, 'g': 50.34}
       Überhang (4.9, 125.57, 8.17, (208.4, 138.9, 216.6, 156.1))
       Überhang (4.9, 125.57, 8.17, (37.4, 138.9, 45.6, 156.1))
    Platte 3 Ständer: Überschneidungen keine | Überhänge 0 | dünne Stellen 20 Schichten | Wechsel py 0 / js 0 | Scan 0.2 s | Prusa {'rc': 0, 'time_s': 2350, 'g': 24.38}
@@ -408,4 +501,3 @@ lib3mf: D_gelaende_kreis.3mf: build-items=3 meshes=9 tris=210694 komponenten-obj
       dünn (12.3, 1, 0.502)
       dünn (12.5, 1, 0.499)
       dünn (12.7, 1, 0.469)
-verify-exit 0

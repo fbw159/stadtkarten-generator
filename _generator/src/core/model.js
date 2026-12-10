@@ -746,6 +746,7 @@ export function buildModel(osm, pIn, progress = () => {}, extra = {}) {
   let Zf = 0, keyholes = [];
   let textInfo = {};
   let tEdge = 0;
+  let bottomTextGap = null; // mm vom unteren Rand bis zum unteren Text
   if (terrain) {
     // Der Rahmen muss das Gelände am Kartenrand überragen
     const edge = G.diff2(MA, G.offset2(MA, -1.5, 'Miter'));
@@ -776,25 +777,42 @@ export function buildModel(osm, pIn, progress = () => {}, extra = {}) {
     const tt = [];
     for (const where of ['top', 'bottom']) {
       const r = frameText(p.text[where], where, p, O, I, dims, fw, warnings);
-      if (r) { tt.push(r.cs); textInfo[where] = r.cap; }
+      if (r) {
+        tt.push(r.cs); textInfo[where] = r.cap;
+        // Abstand des unteren Textes zur Unterkante (für die vordere Kante von Ständer und Füßen)
+        if (where === 'bottom') {
+          let gap = Infinity;
+          for (const poly of r.cs.toPolygons()) {
+            for (const [x, y] of poly) gap = Math.min(gap, p.shape === 'circle' ? dims.outerW / 2 - Math.hypot(x, y) : y + dims.outerH / 2);
+          }
+          bottomTextGap = gap;
+        }
+      }
     }
     if (tt.length) {
       frameParts.push({ key: 'text', name: 'Schrift', slot: p.slots.text, mesh: G.tidy3(G.slab(G.union2(tt), Zf, q2(Zf + raise))), ranges: [[Zf, q2(Zf + raise)]] });
     }
   }
 
-  // Standfüße bzw. Ständer (Kreis: eine Nut, die dem Rand folgt)
+  // Standfüße bzw. Ständer (Kreis: eine Nut, die dem Rand folgt). Die vordere Nutwand endet
+  // unterhalb des unteren Textes (mindestens 2 mm hoch), damit er im Ständer lesbar bleibt.
   const feet = [];
   let footSlot = null;
+  let footFront = null;
   if (mode !== 'none' && p.mount.feet) {
-    const thick = Zf + (p.text.bottom && p.text.bottom.trim() ? raise : 0);
+    const thick = Zf + (bottomTextGap != null ? raise : 0);
     footSlot = r2(thick + 0.3);
+    footFront = 10;
+    if (bottomTextGap != null) {
+      footFront = r2(Math.min(10, Math.max(2, bottomTextGap - 0.8)));
+      if (bottomTextGap < 2.3) warnings.push(`Der untere Text reicht bis ${String(r2(bottomTextGap)).replace('.', ',')} mm an den Rand – die vordere Kante ${p.shape === 'circle' ? 'des Ständers' : 'der Standfüße'} (2 mm) verdeckt ihn ein wenig. Eine kleinere Versalhöhe (Beschriftung, Feineinstellungen) hilft.`);
+    }
     if (p.shape === 'circle') {
-      const c = cradleSolid({ R: dims.outerW / 2, slotW: footSlot, tilt: p.mount.tilt });
+      const c = cradleSolid({ R: dims.outerW / 2, slotW: footSlot, tilt: p.mount.tilt, front: footFront });
       const m = G.tidy3(G.track(c.m.scale([1, 1, 1 / G.ZU])));
       feet.push({ key: 'foot', name: 'Ständer', slot: p.slots.feet, mesh: m, ranges: [[0, r2(c.height)]] });
     } else {
-      const fp = footProfile({ slotW: footSlot, tilt: p.mount.tilt });
+      const fp = footProfile({ slotW: footSlot, tilt: p.mount.tilt, front: footFront });
       const m = G.tidy3(G.slab(fp.prof, 0, q2(p.mount.footWidth)));
       for (const nm of ['Standfuß 1', 'Standfuß 2']) feet.push({ key: 'foot', name: nm, slot: p.slots.feet, mesh: m, ranges: [[0, q2(p.mount.footWidth)]] });
     }
@@ -862,6 +880,7 @@ export function buildModel(osm, pIn, progress = () => {}, extra = {}) {
     roofs: bld ? bld.stats.roofs : 0,
     terrain: TL ? { levels: Rterr.length, step: TL.step, exaggeration: r2(TL.exagEff), range: Math.round(TL.range), low: Math.round(TL.lo), high: Math.round(TL.hi), flatWater } : null,
     stand: feet.length && p.shape === 'circle' ? 'cradle' : feet.length ? 'feet' : null,
+    standFront: feet.length ? footFront : null,
   };
   return { plates, assembled, meta, warnings, params: p, plan: { bbox: plan.bbox } };
 }
