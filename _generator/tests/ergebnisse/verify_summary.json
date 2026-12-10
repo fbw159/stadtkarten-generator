@@ -1,0 +1,992 @@
+[
+ {
+  "name": "A_einfarbig",
+  "verify_errors": [],
+  "verify_warnings": [],
+  "lib3mf_ok": true,
+  "plates": [
+   {
+    "plate": 1,
+    "name": "Stadtkarte",
+    "overlaps": [
+     [
+      "Stra\u00dfen",
+      "Geb\u00e4ude",
+      0.038
+     ],
+     [
+      "Gr\u00fcn",
+      "Geb\u00e4ude",
+      0.038
+     ]
+    ],
+    "unsupported": 52,
+    "unsupported_examples": [
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       93.1,
+       123.4,
+       93.5,
+       123.8
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       89.0,
+       123.4,
+       89.4,
+       123.8
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       119.6,
+       124.5,
+       120.0,
+       124.9
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       93.1,
+       125.0,
+       93.5,
+       125.4
+      ]
+     ],
+     [
+      0.7,
+      0.95,
+      0.48,
+      [
+       103.3,
+       123.4,
+       104.6,
+       126.1
+      ]
+     ]
+    ],
+    "thin_layers": 25,
+    "thin_examples": [
+     [
+      0.1,
+      1,
+      7.609
+     ],
+     [
+      0.3,
+      1,
+      7.609
+     ],
+     [
+      0.5,
+      1,
+      7.608
+     ],
+     [
+      2.5,
+      1,
+      0.499
+     ],
+     [
+      2.7,
+      1,
+      0.499
+     ],
+     [
+      2.9,
+      1,
+      0.499
+     ]
+    ],
+    "swaps_py": 0,
+    "swaps_js": 0,
+    "max_colors_py": 1,
+    "scan_s": 8.6,
+    "prusa": {
+     "rc": 0,
+     "time_s": 12602,
+     "g": 118.22
+    },
+    "volume_cm3": 164.86
+   }
+  ]
+ },
+ {
+  "name": "A_inland",
+  "verify_errors": [],
+  "verify_warnings": [
+   "Filament-Slots ohne Verwendung: [2]"
+  ],
+  "lib3mf_ok": true,
+  "plates": [
+   {
+    "plate": 1,
+    "name": "Stadtkarte",
+    "overlaps": [],
+    "unsupported": 49,
+    "unsupported_examples": [
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       93.6,
+       139.4,
+       94.0,
+       139.8
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       89.7,
+       139.4,
+       90.0,
+       139.8
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       120.1,
+       140.5,
+       120.5,
+       140.9
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       93.6,
+       141.0,
+       94.0,
+       141.4
+      ]
+     ],
+     [
+      0.7,
+      0.95,
+      0.48,
+      [
+       103.8,
+       139.4,
+       105.1,
+       142.1
+      ]
+     ]
+    ],
+    "thin_layers": 29,
+    "thin_examples": [
+     [
+      0.1,
+      1,
+      7.549
+     ],
+     [
+      0.3,
+      1,
+      7.549
+     ],
+     [
+      0.5,
+      1,
+      7.549
+     ],
+     [
+      2.9,
+      1,
+      9.882
+     ],
+     [
+      3.1,
+      1,
+      9.882
+     ],
+     [
+      3.3,
+      1,
+      1.709
+     ]
+    ],
+    "swaps_py": 8,
+    "swaps_js": 8,
+    "max_colors_py": 3,
+    "scan_s": 7.3,
+    "prusa": {
+     "rc": 0,
+     "time_s": 14497,
+     "g": 124.34
+    },
+    "volume_cm3": 167.91
+   }
+  ]
+ },
+ {
+  "name": "A_kreis",
+  "verify_errors": [],
+  "verify_warnings": [],
+  "lib3mf_ok": true,
+  "plates": [
+   {
+    "plate": 1,
+    "name": "Stadtkarte",
+    "overlaps": [
+     [
+      "Stra\u00dfen",
+      "Geb\u00e4ude",
+      0.03
+     ]
+    ],
+    "unsupported": 52,
+    "unsupported_examples": [
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       92.6,
+       134.4,
+       93.0,
+       134.8
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       88.6,
+       134.4,
+       89.0,
+       134.8
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       119.1,
+       135.5,
+       119.5,
+       135.9
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       92.6,
+       136.0,
+       93.0,
+       136.4
+      ]
+     ],
+     [
+      0.7,
+      0.95,
+      0.48,
+      [
+       102.8,
+       134.4,
+       104.1,
+       137.1
+      ]
+     ]
+    ],
+    "thin_layers": 25,
+    "thin_examples": [
+     [
+      0.1,
+      1,
+      7.652
+     ],
+     [
+      0.3,
+      1,
+      7.652
+     ],
+     [
+      0.5,
+      1,
+      7.651
+     ],
+     [
+      2.5,
+      1,
+      0.842
+     ],
+     [
+      2.7,
+      1,
+      0.842
+     ],
+     [
+      2.9,
+      1,
+      0.842
+     ]
+    ],
+    "swaps_py": 10,
+    "swaps_js": 10,
+    "max_colors_py": 3,
+    "scan_s": 7.7,
+    "prusa": {
+     "rc": 0,
+     "time_s": 8807,
+     "g": 84.95
+    },
+    "volume_cm3": 118.28
+   },
+   {
+    "plate": 2,
+    "name": "Standf\u00fc\u00dfe",
+    "overlaps": [],
+    "unsupported": 0,
+    "unsupported_examples": [],
+    "thin_layers": 0,
+    "thin_examples": [],
+    "swaps_py": 0,
+    "swaps_js": 0,
+    "max_colors_py": 1,
+    "scan_s": 0.1,
+    "prusa": {
+     "rc": 0,
+     "time_s": 845,
+     "g": 8.53
+    },
+    "volume_cm3": 14.83
+   }
+  ]
+ },
+ {
+  "name": "A_meer",
+  "verify_errors": [],
+  "verify_warnings": [],
+  "lib3mf_ok": true,
+  "plates": [
+   {
+    "plate": 1,
+    "name": "Stadtkarte",
+    "overlaps": [],
+    "unsupported": 51,
+    "unsupported_examples": [
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       92.9,
+       139.4,
+       93.3,
+       139.8
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       88.9,
+       139.4,
+       89.2,
+       139.8
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       119.5,
+       140.5,
+       119.9,
+       140.9
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       92.9,
+       141.0,
+       93.3,
+       141.4
+      ]
+     ],
+     [
+      0.7,
+      0.95,
+      0.48,
+      [
+       103.2,
+       139.4,
+       104.5,
+       142.1
+      ]
+     ]
+    ],
+    "thin_layers": 3,
+    "thin_examples": [
+     [
+      0.1,
+      1,
+      7.645
+     ],
+     [
+      0.3,
+      1,
+      7.645
+     ],
+     [
+      0.5,
+      1,
+      7.645
+     ]
+    ],
+    "swaps_py": 7,
+    "swaps_js": 7,
+    "max_colors_py": 3,
+    "scan_s": 2.4,
+    "prusa": {
+     "rc": 0,
+     "time_s": 8942,
+     "g": 109.9
+    },
+    "volume_cm3": 153.17
+   }
+  ]
+ },
+ {
+  "name": "A_quadrat",
+  "verify_errors": [],
+  "verify_warnings": [],
+  "lib3mf_ok": true,
+  "plates": [
+   {
+    "plate": 1,
+    "name": "Stadtkarte",
+    "overlaps": [
+     [
+      "Stra\u00dfen",
+      "Geb\u00e4ude",
+      0.038
+     ],
+     [
+      "Gr\u00fcn",
+      "Geb\u00e4ude",
+      0.038
+     ]
+    ],
+    "unsupported": 52,
+    "unsupported_examples": [
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       93.1,
+       139.4,
+       93.5,
+       139.8
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       89.0,
+       139.4,
+       89.4,
+       139.8
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       119.6,
+       140.5,
+       120.0,
+       140.9
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       93.1,
+       141.0,
+       93.5,
+       141.4
+      ]
+     ],
+     [
+      0.7,
+      0.95,
+      0.48,
+      [
+       103.3,
+       139.4,
+       104.6,
+       142.1
+      ]
+     ]
+    ],
+    "thin_layers": 28,
+    "thin_examples": [
+     [
+      0.1,
+      1,
+      7.609
+     ],
+     [
+      0.3,
+      1,
+      7.609
+     ],
+     [
+      0.5,
+      1,
+      7.608
+     ],
+     [
+      2.5,
+      1,
+      0.499
+     ],
+     [
+      2.7,
+      1,
+      0.499
+     ],
+     [
+      2.9,
+      1,
+      0.499
+     ]
+    ],
+    "swaps_py": 10,
+    "swaps_js": 10,
+    "max_colors_py": 3,
+    "scan_s": 9.3,
+    "prusa": {
+     "rc": 0,
+     "time_s": 12724,
+     "g": 118.63
+    },
+    "volume_cm3": 165.18
+   },
+   {
+    "plate": 2,
+    "name": "Standf\u00fc\u00dfe",
+    "overlaps": [],
+    "unsupported": 0,
+    "unsupported_examples": [],
+    "thin_layers": 0,
+    "thin_examples": [],
+    "swaps_py": 0,
+    "swaps_js": 0,
+    "max_colors_py": 1,
+    "scan_s": 0.1,
+    "prusa": {
+     "rc": 0,
+     "time_s": 845,
+     "g": 8.53
+    },
+    "volume_cm3": 14.83
+   }
+  ]
+ },
+ {
+  "name": "A_sechseck",
+  "verify_errors": [],
+  "verify_warnings": [
+   "/3D/Objects/object_1.model#6: 418 entartete Dreiecke"
+  ],
+  "lib3mf_ok": true,
+  "plates": [
+   {
+    "plate": 1,
+    "name": "Stadtkarte",
+    "overlaps": [
+     [
+      "Stra\u00dfen",
+      "Geb\u00e4ude",
+      0.029
+     ]
+    ],
+    "unsupported": 50,
+    "unsupported_examples": [
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       94.5,
+       130.4,
+       94.9,
+       130.7
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       90.4,
+       130.4,
+       90.8,
+       130.7
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       121.0,
+       131.4,
+       121.4,
+       131.8
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       94.5,
+       132.0,
+       94.9,
+       132.3
+      ]
+     ],
+     [
+      0.7,
+      0.95,
+      0.48,
+      [
+       104.7,
+       130.4,
+       106.0,
+       133.0
+      ]
+     ]
+    ],
+    "thin_layers": 23,
+    "thin_examples": [
+     [
+      0.1,
+      1,
+      7.605
+     ],
+     [
+      0.3,
+      1,
+      7.605
+     ],
+     [
+      0.5,
+      1,
+      7.605
+     ],
+     [
+      2.5,
+      1,
+      0.43
+     ],
+     [
+      2.7,
+      1,
+      0.43
+     ],
+     [
+      2.9,
+      1,
+      0.43
+     ]
+    ],
+    "swaps_py": 10,
+    "swaps_js": 10,
+    "max_colors_py": 3,
+    "scan_s": 5.2,
+    "prusa": {
+     "rc": 0,
+     "time_s": 9418,
+     "g": 86.19
+    },
+    "volume_cm3": 122.12
+   }
+  ]
+ },
+ {
+  "name": "B_rechteck",
+  "verify_errors": [],
+  "verify_warnings": [],
+  "lib3mf_ok": true,
+  "plates": [
+   {
+    "plate": 1,
+    "name": "Kartenplatte",
+    "overlaps": [
+     [
+      "Stra\u00dfen",
+      "Geb\u00e4ude",
+      0.033
+     ],
+     [
+      "Gr\u00fcn",
+      "Geb\u00e4ude",
+      0.091
+     ]
+    ],
+    "unsupported": 50,
+    "unsupported_examples": [
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       88.6,
+       123.1,
+       89.0,
+       123.5
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       94.2,
+       123.1,
+       94.6,
+       123.5
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       120.8,
+       124.2,
+       121.1,
+       124.6
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       94.2,
+       124.7,
+       94.6,
+       125.1
+      ]
+     ],
+     [
+      0.7,
+      0.95,
+      0.48,
+      [
+       104.4,
+       123.1,
+       105.7,
+       125.8
+      ]
+     ]
+    ],
+    "thin_layers": 21,
+    "thin_examples": [
+     [
+      0.1,
+      1,
+      7.657
+     ],
+     [
+      0.3,
+      1,
+      7.657
+     ],
+     [
+      0.5,
+      1,
+      7.657
+     ],
+     [
+      2.5,
+      1,
+      0.52
+     ],
+     [
+      2.7,
+      1,
+      0.52
+     ],
+     [
+      2.9,
+      1,
+      0.52
+     ]
+    ],
+    "swaps_py": 6,
+    "swaps_js": 6,
+    "max_colors_py": 3,
+    "scan_s": 14.7,
+    "prusa": {
+     "rc": 0,
+     "time_s": 8077,
+     "g": 68.05
+    },
+    "volume_cm3": 82.63
+   },
+   {
+    "plate": 2,
+    "name": "Rahmen",
+    "overlaps": [],
+    "unsupported": 2,
+    "unsupported_examples": [
+     [
+      4.9,
+      125.57,
+      8.17,
+      [
+       226.9,
+       188.9,
+       235.1,
+       206.1
+      ]
+     ],
+     [
+      4.9,
+      125.57,
+      8.17,
+      [
+       20.9,
+       188.9,
+       29.1,
+       206.1
+      ]
+     ]
+    ],
+    "thin_layers": 3,
+    "thin_examples": [
+     [
+      8.3,
+      3,
+      0.856
+     ],
+     [
+      8.5,
+      3,
+      0.856
+     ],
+     [
+      8.7,
+      3,
+      0.856
+     ]
+    ],
+    "swaps_py": 1,
+    "swaps_js": 1,
+    "max_colors_py": 1,
+    "scan_s": 0.3,
+    "prusa": {
+     "rc": 0,
+     "time_s": 4040,
+     "g": 48.04
+    },
+    "volume_cm3": 83.7
+   },
+   {
+    "plate": 3,
+    "name": "Standf\u00fc\u00dfe",
+    "overlaps": [],
+    "unsupported": 0,
+    "unsupported_examples": [],
+    "thin_layers": 0,
+    "thin_examples": [],
+    "swaps_py": 0,
+    "swaps_js": 0,
+    "max_colors_py": 1,
+    "scan_s": 0.1,
+    "prusa": {
+     "rc": 0,
+     "time_s": 843,
+     "g": 8.5
+    },
+    "volume_cm3": 14.64
+   }
+  ]
+ },
+ {
+  "name": "C_ohne",
+  "verify_errors": [],
+  "verify_warnings": [],
+  "lib3mf_ok": true,
+  "plates": [
+   {
+    "plate": 1,
+    "name": "Kartenplatte",
+    "overlaps": [],
+    "unsupported": 0,
+    "unsupported_examples": [],
+    "thin_layers": 3,
+    "thin_examples": [
+     [
+      0.1,
+      1,
+      9.132
+     ],
+     [
+      0.3,
+      1,
+      9.132
+     ],
+     [
+      0.5,
+      1,
+      9.132
+     ]
+    ],
+    "swaps_py": 10,
+    "swaps_js": 10,
+    "max_colors_py": 3,
+    "scan_s": 2.2,
+    "prusa": {
+     "rc": 0,
+     "time_s": 3652,
+     "g": 37.43
+    },
+    "volume_cm3": 44.67
+   }
+  ]
+ }
+]

@@ -1,0 +1,21 @@
+{
+  "name": "stadtkarten-generator",
+  "version": "1.0.0",
+  "description": "Stadtkarten-Generator: 3D-Stadtkarten aus OpenStreetMap für den Bambu Lab P1S (Browser-Programm)",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/build_variants.mjs",
+    "e2e": "python3 tests/e2e.py ../index.html"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "fflate": "0.8.2",
+    "leaflet": "1.9.4",
+    "manifold-3d": "3.5.5",
+    "opentype.js": "1.3.4",
+    "three": "0.187.0"
+  },
+  "type": "module",
+  "private": true
+}

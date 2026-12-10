@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import { setup } from './lib.mjs';
+import { parseOverpass } from '../src/core/osm.js';
+import { buildModel } from '../src/core/model.js';
+import { makeReport, make3mf, makeStlFiles } from '../src/core/export.js';
+import { wasmHeapMB } from '../src/core/geo.js';
+await setup();
+const gw = +process.argv[2] || 1500;
+const osm = parseOverpass(fs.readFileSync(process.argv[3] || 'tests/fixtures/dense.json', 'utf8'));
+let t = Date.now(), last = t; const steps = [];
+const res = buildModel(osm, { groundWidth: gw, text: { top: "DICHT", bottom: "" }, include: { footways: true } }, (s) => { const n = Date.now(); steps.push(`${s}:${n - last}`); process.stderr.write(`[${s} +${n-last}ms rss ${(process.memoryUsage().rss/1e6).toFixed(0)}MB] `); last = n; });
+const tb = Date.now() - t; const hb = wasmHeapMB();
+t = Date.now(); const rep = makeReport(res); const tr = Date.now() - t;
+t = Date.now(); const mf = make3mf(res); const t3 = Date.now() - t;
+t = Date.now(); const st = makeStlFiles(res); const ts = Date.now() - t;
+console.log(`gw ${gw}: build ${tb} ms [${steps.join(' ')}] heap ${hb.toFixed(0)} MB | report ${tr} ms | 3mf ${t3} ms ${(mf.bytes.length / 1e6).toFixed(1)} MB | stl ${ts} ms | heap ${wasmHeapMB().toFixed(0)} MB | rss ${(process.memoryUsage().rss / 1e6).toFixed(0)} MB | issues ${rep.issues.length} | tris ${rep.plates[0].objects[0].parts.reduce((s, p) => s + p.triangles, 0)}`);
+for (const s of rep.issues) console.log('ISSUE', s);
+for (const pl of rep.plates) for (const o of pl.objects) console.log('overlap', o.name, o.overlap_mm3, 'vol', o.volume_cm3);
