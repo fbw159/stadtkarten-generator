@@ -1,6 +1,8 @@
 # Stadtkarten-Generator – 3D-Stadtkarten für den Bambu Lab P1S
 
-![3D-Vorschau im Generator](_generator/tests/bilder/vorschau_produkt.png)
+<p><img src="_generator/tests/bilder/echt_rostock.jpg" width="49%" alt="Generator mit echten OpenStreetMap-Daten: Rostock-Innenstadt als Quadrat 200 mm"> <img src="_generator/tests/bilder/echt_warnemuende.jpg" width="49%" alt="Generator mit echten OpenStreetMap-Daten: Warnemünde als Kreis 190 mm mit Meer und Herz am Leuchtturm"></p>
+
+*Mit echten OpenStreetMap-Daten: Rostock-Innenstadt (Quadrat 200 mm, 1,5 km) und Warnemünde (Kreis 190 mm, 2 km, Meer aus der Küstenlinie, Herz am Leuchtturm, Koordinaten als Text).*
 
 Ein Programm, das im Browser läuft: Ort suchen, Ausschnitt auf der Karte festlegen, Form, Größe, Rahmen, Beschriftung und Farben einstellen. Der Generator lädt die Kartendaten aus OpenStreetMap und baut daraus eine druckfertige 3D-Stadtkarte mit Gebäuden, Straßen, Wasser und Grünflächen. Heraus kommt eine Projektdatei für Bambu Studio (P1S, Filamente und Platten vorbelegt) wie bei euren anderen Modellen, dazu STL-Einzelteile, Vorschaubild und Prüfbericht.
 
@@ -86,12 +88,14 @@ So liegen die Farbwechsel fast nur in den 4 bis 6 Schichten direkt über dem Soc
 
 **Größe:** Bei mehreren Farben je Schicht braucht der Reinigungsturm Platz auf der Platte; bis etwa 210 mm Kantenlänge passt das neben die Karte. Größere Karten einfarbig drucken: höchstens etwa 236 mm, weil der P1S vorne links eine Ecke von 18 × 28 mm sperrt. Der Generator meldet beides und schaltet den Turm ab, wenn er nicht mehr passt.
 
-**Richtwerte aus den Tests** (Testschnitt mit PrusaSlicer und P1S-ähnlichem Profil, 15 % Füllung; dazu Spülabfall und Wechselzeiten):
+**Richtwerte** (Schätzung des Generators, abgeglichen mit Testschnitten in PrusaSlicer mit P1S-ähnlichem Profil und 15 % Füllung; Spülabfall und Wechselzeiten eingerechnet). Je dichter die Bebauung, desto mehr Material und Zeit:
 
 | Karte | Material | Druckzeit | Wechsel |
 |---|---|---|---|
-| Quadrat 200 mm, einteilig, 4 Farben | ca. 128 g | ca. 4 h | 10 |
-| Kreis 190 mm, einteilig, 4 Farben | ca. 95 g | ca. 3 h | 10 |
+| Rostock-Innenstadt (echte Daten): Quadrat 200 mm, 1,5 km, 4 Farben | ca. 157 g | ca. 5 h 15 min | 10 |
+| Warnemünde (echte Daten): Kreis 190 mm, 2 km, mit Meer | ca. 94 g | ca. 3 h 5 min | 10 |
+| Teststadt: Quadrat 200 mm, einteilig, 4 Farben | ca. 128 g | ca. 4 h | 10 |
+| Teststadt: Kreis 190 mm, einteilig, 4 Farben | ca. 95 g | ca. 3 h | 10 |
 | Bilderrahmen 220 × 160 mm: Kartenplatte + Rahmen | ca. 75 g + 51 g | ca. 2 h 40 min + 1 h 20 min | 6 + 1 |
 | Platte 120 mm ohne Rahmen | ca. 44 g | ca. 1 h 40 min | 10 |
 | Zwei Standfüße | ca. 9 g | ca. 25 min | 0 |
@@ -115,6 +119,7 @@ Die genauen Werte zeigt Bambu Studio nach dem Slicen. Für die Kalkulation (Wiss
 
 ## Was geprüft wurde
 
+- **Echte OpenStreetMap-Daten** (10.12.2026, im Browser mit der Fassung aus diesem Repository): Rostock-Innenstadt (1,5 km, Quadrat 200 mm: 3.036 Gebäude, 1.272 Straßen, 8,9 MB Kartendaten, Modell in 12 s) und Warnemünde (2 km, Kreis 190 mm, Meer aus der Küstenlinie, Molen, Herz am Leuchtturm, Koordinaten als Text unten: 2.383 Gebäude, Modell in 7 s). In beiden Fällen alle Netze geschlossen, keine Überschneidungen, Prüfbericht ohne Fehler und Warnungen. Ortssuche und OSM-Hintergrundkarte funktionieren.
 - **Acht Testvarianten** (Quadrat, Kreis, Sechseck gedreht, Bilderrahmen-Rechteck, ohne Rahmen, Meer mit Insel, Binnenland mit vertieften Straßen, einfarbig) aus einer künstlichen Teststadt mit allen Sonderfällen: Küstenlinie aus mehreren Wegen mit Flussmündung, Insel, Fluss als Multipolygon aus geteilten Wegen, Brücken, Tunnel, Reihenhäuser, Innenhöfe, Kirche mit Turm als Gebäudeteil, Winzschuppen, fehlerhafte Polygone, unvollständige Relation.
 - **Netze:** alle geschlossen, richtig orientiert, ohne entartete Dreiecke; **keine Überschneidung** zwischen den Farbteilen (auch gegengerechnet mit manifold3d).
 - **Projektdateien** mit `verify3mf.py` aus `Modelle/_generator` (Importer-Regeln von Bambu Studio) und mit lib3mf eingelesen: alle in Ordnung.
@@ -127,7 +132,7 @@ Die genauen Werte zeigt Bambu Studio nach dem Slicen. Für die Kalkulation (Wiss
 
 - Öffnen und Slicen in **Bambu Studio** selbst, ein **echter Druck** (Passung Bilderrahmen, Standfüße, Schlüssellöcher, Lesbarkeit der Schrift).
 - Das Startskript `Stadtkarten-Generator starten.bat` unter **Windows**: In meiner Arbeitsumgebung gibt es kein Windows. Falls es nicht startet: `index.html` direkt öffnen oder die Online-Fassung nutzen.
-- **Echte OpenStreetMap-Daten** in meiner Arbeitsumgebung: Overpass ist dort gesperrt. Getestet wurde mit nachgebauten Daten im gleichen Format; der Test mit echten Daten steht unten, sobald er gelaufen ist.
+- Die **Projektdateien aus echten Daten** habe ich nicht zusätzlich mit `verify3mf.py`, lib3mf und PrusaSlicer geprüft; das lief nur mit den Testdaten. Bei den echten Karten wurden die Netze und Überschneidungen im Browser geprüft (Prüfbericht).
 
 ---
 
