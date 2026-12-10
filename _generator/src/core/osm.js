@@ -8,17 +8,33 @@ export const OVERPASS_SERVERS = [
   { name: 'maps.mail.ru', url: 'https://maps.mail.ru/osm/tools/overpass/api/interpreter' },
 ];
 
-/** Overpass-QL für einen Ausschnitt [süd, west, nord, ost]. */
+const HW_MAJOR = 'motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link';
+const HW_MINOR = 'residential|unclassified|living_street|road|busway|pedestrian';
+
+/**
+ * Overpass-QL für einen Ausschnitt [süd, west, nord, ost]. opts.detail (nach Maßstab):
+ * full – alles; medium – ohne Fuß-/Radwege; low – ohne Zufahrten; coarse – nur Hauptstraßen,
+ * Siedlungsflächen statt Gebäuden.
+ */
 export function buildQuery(bbox, opts = {}) {
   const [s, w, n, e] = bbox.map((v) => +v.toFixed(7));
   const timeout = opts.timeout || 180;
-  return `[out:json][timeout:${timeout}][maxsize:536870912][bbox:${s},${w},${n},${e}];
-(
-  way["building"];
+  const detail = opts.detail || 'full';
+  const hw = detail === 'full' ? 'way["highway"];'
+    : detail === 'medium' ? `way["highway"~"^(${HW_MAJOR}|${HW_MINOR}|service)$"];`
+      : detail === 'low' ? `way["highway"~"^(${HW_MAJOR}|${HW_MINOR})$"];`
+        : `way["highway"~"^(${HW_MAJOR})$"];`;
+  const bld = detail === 'coarse'
+    ? `way["landuse"~"^(residential|commercial|retail|industrial)$"];
+  relation["landuse"~"^(residential|commercial|retail|industrial)$"];`
+    : `way["building"];
   relation["building"]["type"="multipolygon"];
   way["building:part"];
-  relation["building:part"]["type"="multipolygon"];
-  way["highway"];
+  relation["building:part"]["type"="multipolygon"];`;
+  return `[out:json][timeout:${timeout}][maxsize:536870912][bbox:${s},${w},${n},${e}];
+(
+  ${bld}
+  ${hw}
   way["railway"~"^(rail|light_rail|narrow_gauge|subway|monorail|funicular|tram)$"];
   way["natural"~"^(water|coastline|wood|scrub|heath|grassland|wetland|beach|sand)$"];
   relation["natural"~"^(water|wood|scrub|heath|grassland|wetland|beach|sand)$"];

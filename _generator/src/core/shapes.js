@@ -137,4 +137,43 @@ export function footProfile({ slotW, tilt = 12, depth = 10, floor = 3, wall = 3.
   return { prof, slotBase: [xs, ys], axis: u, across: n };
 }
 
+/**
+ * Ständer für runde Karten: ein Fuß mit gebogener Nut, die dem Kreisrand folgt. Die Karte steht
+ * um `tilt` nach hinten geneigt und taucht überall `depth` mm tief in die Nut ein.
+ * R = Außenradius der Karte (mm), slotW = Nutbreite (Kartendicke + Spiel).
+ * Rückgabe: { m: Manifold in Millimetern (Unterseite z = 0, Länge entlang x), length, height }.
+ */
+export function cradleSolid({ R, slotW, tilt = 12, depth = 10, floor = 3, wall = 3.2, footLen = 56, base = 4.5, clr = 0.3 }) {
+  const W = wasm();
+  const b = (tilt * Math.PI) / 180;
+  const u = [Math.sin(b), Math.cos(b)], n = [Math.cos(b), -Math.sin(b)];
+  const Ri = R - depth; // bis hierhin reicht der Ständer an die Kartenmitte heran
+  const Lb = Math.min(110, Math.max(40, 0.9 * R), 1.8 * Ri);
+  const Rc = R + clr; // Mittelpunkt der Nut über dem Nutgrund
+  const tTop = Rc - Math.sqrt(Ri * Ri - (Lb / 2) ** 2); // Höhe der Bogenenden über dem Nutgrund
+  const tmax = tTop + 1.5;
+  // Seitenprofil (x = Tiefe von vorn nach hinten, y = Höhe), wie beim Standfuß, nur höher
+  const xs = footLen * 0.46, ys = floor;
+  const P = (s, t) => [xs + n[0] * s + u[0] * t, ys + n[1] * s + u[1] * t];
+  const half = slotW / 2 + wall;
+  const block = poly2([[P(-half, -floor), P(half, -floor), P(half, tmax), P(-half, tmax)]]);
+  const foot = rect2(footLen, base, footLen / 2, base / 2);
+  let body = track(W.CrossSection.hull([block, foot]));
+  body = offset2(offset2(body, -1.6, 'Round', 32), 1.6, 'Round', 32);
+  body = diff2(body, rect2(footLen * 3, 10, footLen / 2, -5));
+  // Profil entlang x extrudieren: (x, y, z) -> (z - Lb/2, x, y)
+  let m = track(body.extrude(Lb));
+  m = track(m.warp((v) => { const x = v[0], y = v[1], z = v[2]; v[0] = z - Lb / 2; v[1] = x; v[2] = y; }));
+  // Achse der Karte (Plattennormale) in Weltkoordinaten: (0, n0, n1); Mitte der Nut
+  const C = [0, xs + u[0] * Rc, ys + u[1] * Rc];
+  const rotX = -(90 + tilt);
+  const longLen = 4 * (half + 40);
+  const inner = track(track(W.Manifold.cylinder(longLen, Ri, Ri, 256, true).rotate([rotX, 0, 0])).translate(C));
+  const groove = track(track(W.Manifold.cylinder(slotW, Rc, Rc, 512, true).rotate([rotX, 0, 0])).translate(C));
+  m = track(m.subtract(inner));
+  m = track(m.subtract(groove));
+  const bb = m.boundingBox();
+  return { m, length: Lb, height: bb.max[2], depth: bb.max[1] - bb.min[1] };
+}
+
 export { empty2 };

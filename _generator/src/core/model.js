@@ -9,13 +9,15 @@
 // Alle Höhen sind Vielfache von 0,2 mm; Farben wechseln nur an Schichtgrenzen.
 
 import * as G from './geo.js';
-import { makeProjection, extractFeatures } from './features.js';
+import { makeProjection, extractFeatures, detailForScale } from './features.js';
 import { coastWater } from './coast.js';
 import { textStraight, textArc, hasFont } from './text.js';
-import { shapeDims, shapePoints, outline, inset, ring, markerShape, keyholeProfile, KEYHOLE, footProfile } from './shapes.js';
-import { layerFilaments, swapEstimate, towerEstimate, flushMatrix, BED, EXCLUDE } from './checks.js';
+import { shapeDims, shapePoints, outline, inset, ring, markerShape, keyholeProfile, KEYHOLE, footProfile, cradleSolid } from './shapes.js';
+import { layerFilaments, swapEstimate, towerEstimate, flushMatrix, BED, EXCLUDE, SWAP_SECONDS } from './checks.js';
+import { buildBuildings, aggregation, csPerimeter, COL_GAP } from './buildings.js';
+import { terrainLevels } from './terrain.js';
 
-export const VERSION = '1.0';
+export const VERSION = '1.1';
 
 export const DEFAULTS = {
   name: 'Rostock',
@@ -39,6 +41,8 @@ export const DEFAULTS = {
     buildings: true, roads: true, footways: false, service: true, rail: true, tram: false,
     water: true, sea: 'auto', streams: true, ditches: false, green: true, piers: true,
   },
+  roofs: 'auto', // Dachformen: auto (OSM-Angaben, sonst Annahme für Wohnhäuser) | osm | off
+  terrain: { enabled: false, exaggeration: 2.0, step: 0.4, maxRelief: 6 },
   roadFactor: 1.0,
   minFeature: 0.5,
   slots: { base: 1, land: 1, water: 2, roads: 3, rail: 3, green: 4, buildings: 1, marker: 1, markerCap: 3, frame: 1, text: 3, feet: 1 },
@@ -87,8 +91,9 @@ export function planGeometry(pIn) {
   const lats = corners.map((c) => c[0]), lons = corners.map((c) => c[1]);
   const bbox = [Math.min(...lats), Math.min(...lons), Math.max(...lats), Math.max(...lons)];
   const groundH = d.innerH / scale;
+  const mpmm = 1 / scale;
   return {
-    params: p, dims: d, scale, ratio: Math.round(1000 / scale), proj,
+    params: p, dims: d, scale, ratio: Math.round(1000 / scale), proj, mpmm, detail: detailForScale(mpmm),
     groundW: p.groundWidth, groundH,
     inner: toLL(innerPts), outer: toLL(outerPts), bbox,
     upArrow: toLL([[0, d.innerH / 2 * 0.82], [0, d.innerH / 2 * 1.0]]),
@@ -380,13 +385,18 @@ function placeOne(bw, bh, tower) {
 // ---------------------------------------------------------------------------
 // Hauptfunktion
 // ---------------------------------------------------------------------------
-export function buildModel(osm, pIn, progress = () => {}) {
+/**
+ * osm: parseOverpass-Ergebnis (oder null), pIn: Einstellungen, progress(step, frac),
+ * extra: { dem } – Höhendaten für das Gelände (fetchDem), sonst flach.
+ */
+export function buildModel(osm, pIn, progress = () => {}, extra = {}) {
   const t0 = Date.now();
   const p = withDefaults(pIn);
   const warnings = [];
   const Lr = p.layers;
   const plan = planGeometry(p);
   const { proj, scale, dims } = plan;
+  const mpmm = plan.mpmm;
   const mode = p.frame.mode;
   const fw = mode === 'none' ? 0 : p.frame.width;
   const minF = p.minFeature;
@@ -406,111 +416,13 @@ export function buildModel(osm, pIn, progress = () => {}) {
   // ---- Merkmale ----
   progress('Daten einordnen', 0.05);
   const workBox = [maB[0] - 2, maB[1] - 2, maB[2] + 2, maB[3] + 2];
-  const F = osm ? extractFeatures(osm, proj, workBox, { ...p.include, roadFactor: p.roadFactor, defaultHeight: Lr.defaultHeight }) : null;
-  const counts = F ? F.counts : {};
+  const F = osm ? extractFeatures(osm, proj, workBox, { ...p.include, roadFactor: p.roadFactor, defaultHeight: Lr.defaultHeight, builtUp: plan.detail === 'coarse' }) : null;
+  const counts = F ? { ...F.counts } : {};
 
-  // ---- Gebäude ----
-  progress('Gebäude', 0.12);
-  const groups = new Map();
-  let B_all = G.empty2();
-  if (F && p.include.buildings !== false && F.buildings.length) {
-    const parts = F.buildings.filter((b) => b.part);
-    const P = parts.length ? G.poly2(addAreas(parts, []), 'NonZero') : null;
-    const hq = (hm) => Math.max(G.LAYER, q2(Math.min(Lr.bldMax, Math.max(Lr.bldMin, hm * scale * Lr.bldScale))));
-    for (const b of F.buildings) {
-      const k = hq(b.h).toFixed(1);
-      if (!groups.has(k)) groups.set(k, { h: +k, outl: [], part: [] });
-      (b.part ? groups.get(k).part : groups.get(k).outl).push(b);
-    }
-    const all = [];
-    for (const g of groups.values()) {
-      let cs = g.outl.length ? G.poly2(addAreas(g.outl, []), 'NonZero') : G.empty2();
-      if (P) cs = G.diff2(cs, P);
-      if (g.part.length) cs = G.union2([cs, G.poly2(addAreas(g.part, []), 'NonZero')]);
-      g.cs = G.inter2(cs, MA);
-      if (!g.cs.isEmpty()) all.push(g.cs);
-    }
-    B_all = G.union2(all);
-  }
-
-  // ---- Markierung ----
-  let M = G.empty2();
-  let markerPos = null;
-  if (p.marker.enabled) {
-    const lat = p.marker.lat != null ? p.marker.lat : p.center.lat;
-    const lon = p.marker.lon != null ? p.marker.lon : p.center.lon;
-    markerPos = proj.toMM(lat, lon);
-    let m = G.translate2(markerShape(p.marker.kind, p.marker.size), markerPos[0], markerPos[1]);
-    if (!containedIn(m, G.offset2(MA, -0.8), 1e-3)) {
-      warnings.push('Markierung liegt am oder außerhalb des Kartenrands – sie wird abgeschnitten');
-      m = G.inter2(m, G.offset2(MA, -0.8));
-    }
-    M = m;
-  }
-  // Gebäude druckgerecht: Markierung aussparen, alles unter minFeature entfernen und
-  // Höhenstufen ohne Berührung staffeln (höhere gewinnen, 0,01 mm Fuge). So entstehen
-  // keine Punktkontakte zwischen Körpern, die das Netz mit Nullflächen-Dreiecken belasten.
-  if (groups.size) {
-    const all = [];
-    const sorted = [...groups.values()].filter((g) => g.cs).sort((a, b) => b.h - a.h);
-    let covered = null;
-    for (const g of sorted) {
-      if (!M.isEmpty()) g.cs = G.swap(g.cs, G.diff2(g.cs, M));
-      let o = G.opened(g.cs, minF);
-      g.cs = G.swap(g.cs, o);
-      g.cs = G.swap(g.cs, G.clean2(g.cs, 0.3));
-      if (covered && !g.cs.isEmpty()) {
-        const a0 = g.cs.area();
-        g.cs = G.swap(g.cs, G.diff2(g.cs, covered));
-        if (g.cs.area() < a0 - 1e-3) {
-          g.cs = G.swap(g.cs, G.opened(g.cs, minF * 0.8));
-          g.cs = G.swap(g.cs, G.clean2(g.cs, 0.3));
-        }
-      }
-      if (g.cs.isEmpty()) continue;
-      all.push(g.cs);
-      const grown = G.offset2(g.cs, 0.01, 'Miter');
-      if (covered) {
-        const nc = G.union2([covered, grown]);
-        G.freeExcept([nc], covered, grown);
-        covered = nc;
-      } else covered = grown;
-    }
-    G.freeExcept(all, covered);
-    const nb = G.union2(all);
-    G.freeExcept([nb, ...all], B_all);
-    B_all = nb;
-  }
-
-  // ---- Straßen und Bahn ----
-  progress('Straßen', 0.25);
-  let roads = G.empty2(), rail = G.empty2();
-  if (F && p.include.roads !== false && (F.roads.length || F.roadAreas.length)) {
-    const c = addStrokes(F.roads, []);
-    addAreas(F.roadAreas, c);
-    const raw = G.poly2(c, 'NonZero');
-    roads = G.inter2(raw, MA);
-    G.free(raw);
-    roads = G.swap(roads, G.diff2(roads, B_all));
-    roads = G.swap(roads, G.diff2(roads, M));
-    roads = G.swap(roads, G.opened(roads, Math.min(0.45, minF * 0.9)));
-    roads = G.swap(roads, G.clean2(roads, 0.15));
-    // Glätten kann Kanten um wenige µm verschieben: Gebäude und Markierung nochmals abziehen
-    roads = G.swap(roads, G.diff2(roads, B_all));
-    roads = G.swap(roads, G.diff2(roads, M));
-  }
-  if (F && F.rail.length) {
-    rail = G.inter2(G.poly2(addStrokes(F.rail, []), 'NonZero'), MA);
-    const higher = G.union2([B_all, roads, M]);
-    rail = G.diff2(rail, higher);
-    rail = G.clean2(G.opened(rail, 0.4), 0.15);
-    rail = G.diff2(rail, higher);
-  }
-  const surface = G.union2([B_all, roads, rail, M]);
-
-  // ---- Wasser ----
-  progress('Wasser und Küste', 0.4);
+  // ---- Wasser und Meer (vor dem Gelände: Wasserflächen liegen dort eben) ----
+  progress('Wasser und Küste', 0.06);
   let water = G.empty2();
+  let waterBox = G.empty2(); // Wasser im Arbeitsbereich, vor dem Zuschnitt auf die Karte
   let seaInfo = null;
   if (F && p.include.water !== false) {
     const c = addAreas(F.waterAreas, []);
@@ -526,6 +438,7 @@ export function buildModel(osm, pIn, progress = () => {}) {
       seaInfo = { pieces: cw.water.length, islands: cw.islands.length };
       water = G.union2([water, sea]);
     }
+    waterBox = water;
     water = G.inter2(water, MA);
     if (F.piers.length || F.pierLines.length) {
       const pc = addAreas(F.piers, []);
@@ -533,6 +446,164 @@ export function buildModel(osm, pIn, progress = () => {}) {
       water = G.diff2(water, G.poly2(pc, 'NonZero'));
     }
   }
+
+  // ---- Gelände: Höhenstufen als Flächen; jede Stufe ist ein Band mit eigener Grundhöhe ----
+  let TL = null;
+  let flatWater = 0; // eingeebnete Gewässer
+  let bands = [{ t: 0, cs: MA }];
+  const Rterr = []; // kumulativ: alles mindestens auf Stufe t
+  if (p.terrain && p.terrain.enabled) {
+    if (!extra.dem) warnings.push('Gelände ist eingeschaltet, aber es liegen keine Höhendaten vor – die Karte bleibt flach.');
+    else {
+      progress('Gelände', 0.08);
+      const step = Math.max(G.LAYER, q2(p.terrain.step) || 0.4);
+      // Wasserkörper einzeln (Außenring mit seinen Inseln), für die ebene Wasseroberfläche
+      // (nur der Teil auf der Karte zählt: ein Fluss, der außerhalb weiter abfällt, bleibt eben)
+      const wComps = waterComponents(waterBox.isEmpty() ? waterBox : G.inter2(waterBox, G.offset2(MA, 1.0, 'Round')), [maB[0] - 4, maB[1] - 4, maB[2] + 4, maB[3] + 4]);
+      TL = terrainLevels(extra.dem, proj, maB, {
+        exaggeration: p.terrain.exaggeration, step, maxRelief: p.terrain.maxRelief,
+        cell: Math.min(2, Math.max(0.5, dims.innerW / 260)), scale, water: wComps,
+      });
+      let prev = MA;
+      for (const lv of TL.levels) {
+        let R = G.inter2(G.poly2(lv.rings, 'Positive'), prev);
+        R = G.printable(R, 1.0, 2.0);
+        if (R.isEmpty()) break;
+        Rterr.push({ t: q2(lv.j * step), cs: R });
+        prev = R;
+      }
+      // Eingeebnete Gewässer: Stufengrenzen folgen genau dem Ufer, jedes Gewässer liegt auf einer Stufe
+      const flat = [];
+      wComps.forEach((w, i) => { if (TL.water[i] != null) flat.push({ rings: w.rings, j: Math.min(Rterr.length, TL.water[i]) }); });
+      flatWater = flat.length;
+      if (flat.length && Rterr.length) {
+        const Wall = G.inter2(G.poly2(flat.flatMap((f) => f.rings), 'Positive'), MA);
+        for (let i = 0; i < Rterr.length; i++) {
+          const up = flat.filter((f) => f.j >= i + 1);
+          let R = G.diff2(Rterr[i].cs, Wall);
+          if (up.length) R = G.union2([R, G.inter2(G.poly2(up.flatMap((f) => f.rings), 'Positive'), MA)]);
+          if (i > 0) R = G.inter2(R, Rterr[i - 1].cs);
+          R = G.clean2(R, 0.3);
+          if (R.isEmpty()) { Rterr.length = i; break; }
+          Rterr[i].cs = R;
+        }
+      }
+      if (Rterr.length) {
+        bands = [];
+        const all = [{ t: 0, cs: MA }, ...Rterr];
+        for (let j = 0; j < all.length; j++) {
+          const up = all[j + 1];
+          const cs = up ? G.diff2(all[j].cs, G.offset2(up.cs, COL_GAP, 'Miter')) : all[j].cs;
+          if (!cs.isEmpty()) bands.push({ t: all[j].t, cs });
+        }
+      }
+      if (TL.exagEff < p.terrain.exaggeration - 1e-6) warnings.push(`Gelände: ${Math.round(TL.range)} m Höhenunterschied – Überhöhung auf ${TL.exagEff.toFixed(1).replace('.', ',')}× verringert, damit das Relief höchstens ${String(p.terrain.maxRelief).replace('.', ',')} mm hoch wird.`);
+      if (!Rterr.length) warnings.push(`Gelände: Der Höhenunterschied im Ausschnitt (${Math.round(TL.range)} m) ergibt keine sichtbare Stufe – die Karte bleibt flach.`);
+    }
+  }
+  const terrain = bands.length > 1;
+  const maxStep = Rterr.length;
+  const levelAtMM = (x, y) => (terrain ? q2(Math.min(maxStep, TL.levelAt(x, y)) * TL.step) : 0);
+  const baseLevel = terrain ? (b) => {
+    let m = 0;
+    for (const r of b.outer) for (const q of r) m = Math.max(m, Math.min(maxStep, TL.levelAt(q[0], q[1])));
+    return Math.round((m * TL.step) / G.LAYER);
+  } : null;
+  // Steht ein Grundriss (Umrisskasten) mit 1,2 mm Abstand ganz auf einer Stufe? -> Stufe in Schichten, sonst null
+  const uniformLevel = terrain ? (bb) => {
+    const m = 1.2;
+    const xs = [bb[0] - m, (bb[0] + bb[2]) / 2, bb[2] + m], ys = [bb[1] - m, (bb[1] + bb[3]) / 2, bb[3] + m];
+    let lv = null;
+    for (const x of xs) for (const y of ys) {
+      const l = Math.min(maxStep, TL.levelAt(x, y));
+      if (lv == null) lv = l; else if (l !== lv) return null;
+    }
+    return Math.round((lv * TL.step) / G.LAYER);
+  } : null;
+
+  // ---- Markierung ----
+  let M = G.empty2();
+  let markerPos = null;
+  if (p.marker.enabled) {
+    const lat = p.marker.lat != null ? p.marker.lat : p.center.lat;
+    const lon = p.marker.lon != null ? p.marker.lon : p.center.lon;
+    markerPos = proj.toMM(lat, lon);
+    const raw = G.translate2(markerShape(p.marker.kind, p.marker.size), markerPos[0], markerPos[1]);
+    const area = G.offset2(MA, -0.8);
+    if (containedIn(raw, area, 1e-3)) M = raw;
+    else {
+      const cut = G.inter2(raw, area);
+      if (cut.isEmpty() || cut.area() < 0.3 * raw.area()) {
+        warnings.push('Die Markierung liegt außerhalb des Kartenausschnitts und entfällt. Unter „Markierung“ „Auf Kartenmitte“ wählen oder das Symbol auf der Karte in den Ausschnitt ziehen.');
+        markerPos = null;
+      } else {
+        warnings.push('Die Markierung liegt am Kartenrand und wird abgeschnitten.');
+        M = cut;
+      }
+    }
+  }
+
+  // ---- Straßen (vor den Gebäuden: bei kleinem Maßstab trennen sie die Häuserblöcke) ----
+  progress('Straßen', 0.12);
+  const agg = aggregation(mpmm);
+  let roadsRaw = G.empty2();
+  if (F && p.include.roads !== false && (F.roads.length || F.roadAreas.length)) {
+    const c = addStrokes(F.roads, []);
+    addAreas(F.roadAreas, c);
+    const raw = G.poly2(c, 'NonZero');
+    roadsRaw = G.inter2(raw, MA);
+    G.free(raw);
+  }
+  let cutters = null;
+  if (F && p.include.roads !== false) {
+    const cc = F.roadCuts.length ? G.inter2(G.poly2(addStrokes(F.roadCuts, []), 'NonZero'), G.offset2(MA, 2)) : null;
+    cutters = G.union2([roadsRaw, cc].filter(Boolean));
+  }
+
+  // ---- Gebäude ----
+  progress('Gebäude', 0.18);
+  let bld = null;
+  let B_all = G.empty2();
+  if (F && p.include.buildings !== false) {
+    let list = F.buildings, aggUse = agg;
+    if (!list.length && F.builtUp.length) {
+      // sehr großer Ausschnitt: Siedlungsflächen statt Einzelgebäuden (flach, 0,6 mm)
+      const h = 0.6 / (scale * Lr.bldScale);
+      list = F.builtUp.map((a) => ({ ...a, h, est: true, src: 'default', part: false, kind: 'builtup', roof: {}, areaM2: 1e9 }));
+      aggUse = { enlarge: 0, close: 0.4 };
+      counts.builtUp = list.length;
+    }
+    if (list.length) {
+      // Punkt-in-Karte-Test (alle Formen sind konvex) für Häuser mit Dachkörper
+      const inPoly = G.offset2(MA, -0.3, 'Miter').toPolygons();
+      const inside = inPoly.length === 1 ? (x, y) => pointInRing(inPoly[0], x, y) : null;
+      bld = buildBuildings(list, { scale, layers: Lr, MA, M, minF, roofs: p.roofs, agg: aggUse, cutters: aggUse ? cutters : null, baseLevel, uniformLevel, inside });
+      B_all = bld.all;
+      counts.roofs = bld.stats.roofs;
+    }
+  }
+
+  // ---- Straßen fertig: Gebäude und Markierung haben Vorrang ----
+  progress('Straßen', 0.3);
+  let roads = roadsRaw;
+  if (!roads.isEmpty()) {
+    roads = G.diff2(G.diff2(roads, B_all), M);
+    roads = G.clean2(G.opened(roads, Math.min(0.45, minF * 0.9)), 0.15);
+    // Glätten kann Kanten um wenige µm verschieben: Gebäude und Markierung nochmals abziehen
+    roads = G.diff2(G.diff2(roads, B_all), M);
+  }
+  let rail = G.empty2();
+  if (F && F.rail.length) {
+    rail = G.inter2(G.poly2(addStrokes(F.rail, []), 'NonZero'), MA);
+    const higher = G.union2([B_all, roads, M]);
+    rail = G.diff2(rail, higher);
+    rail = G.clean2(G.opened(rail, 0.4), 0.15);
+    rail = G.diff2(rail, higher);
+  }
+  const surface = G.union2([B_all, roads, rail, M]);
+
+  // ---- Wasser (Flächen stehen oben vor dem Gelände fest) ----
+  progress('Wasser und Küste', 0.4);
   let waterVis = G.diff2(water, surface);
   waterVis = G.inter2(G.diff2(G.printable(waterVis, minF, 0.2), surface), MA);
   // winzige Landreste zwischen Wasserflächen dem Wasser zuschlagen (Fläche bleibt lückenlos geteilt)
@@ -554,6 +625,7 @@ export function buildModel(osm, pIn, progress = () => {}) {
   if (p.back.enabled) {
     const c = proj.toLatLon(0, 0);
     const lines = ['Kartendaten © OpenStreetMap-Mitwirkende (ODbL)', `${fmtCoord(c[0], c[1])}  ·  Maßstab 1:${fmtInt(plan.ratio)}`];
+    if (terrain) lines.push('Höhen: Terrain Tiles (Mapzen) · SRTM, EU-DEM');
     if (p.back.custom && p.back.custom.trim()) lines.push(p.back.custom.trim());
     let region = G.offset2(MA, -4, 'Round');
     if (mode === 'separate') region = G.inter2(region, G.offset2(I, -(p.frame.ledge + 3), 'Round'));
@@ -563,9 +635,18 @@ export function buildModel(osm, pIn, progress = () => {}) {
   // ---- 3D-Teile der Karte ----
   progress('Körper erzeugen', 0.6);
   const parts = [];
-  const add = (key, name, slot, mesh, ranges) => {
+  const add = (key, name, slot, mesh, ranges, more = {}) => {
     if (!mesh || mesh.isEmpty()) return;
-    parts.push({ key, name, slot, mesh: G.tidy3(mesh), ranges });
+    parts.push({ key, name, slot, mesh: G.tidy3(mesh), ranges: mergeRanges(ranges), ...more });
+  };
+  // Fläche je Geländeband aufteilen (ohne Gelände: ein Band = ganze Karte)
+  const perBand = (region, fn) => {
+    if (!region || region.isEmpty()) return;
+    if (!terrain) { fn(region, bands[0]); return; }
+    for (const bd of bands) {
+      const piece = G.clean2(G.inter2(region, bd.cs), 0.1);
+      if (!piece.isEmpty()) fn(piece, bd);
+    }
   };
   const engraveDepth = 0.6;
   {
@@ -580,36 +661,83 @@ export function buildModel(osm, pIn, progress = () => {}) {
     }
     add('base', 'Sockel', p.slots.base, G.stack3(st), [[0, base]]);
   }
-  if (p.layers.roadMode === 'engraved' && !roads.isEmpty()) {
-    const zg = q2(S0 - Lr.road);
-    add('land', 'Land', p.slots.land, G.stack3([[base, zg, land], [zg, S0, G.diff2(land, roads)]]), [[base, S0]]);
-  } else {
-    add('land', 'Land', p.slots.land, G.slab(land, base, S0), [[base, S0]]);
-  }
-  add('water', 'Wasser', p.slots.water, G.slab(waterVis, base, Wt), [[base, Wt]]);
-  if (p.layers.roadMode !== 'engraved') add('roads', 'Straßen', p.slots.roads, G.slab(roads, S0, q2(S0 + Lr.road)), [[S0, q2(S0 + Lr.road)]]);
-  add('rail', 'Bahn', p.slots.rail, G.slab(rail, S0, q2(S0 + Lr.rail)), [[S0, q2(S0 + Lr.rail)]]);
-  add('green', 'Grün', p.slots.green, G.slab(green, S0, q2(S0 + Lr.green)), [[S0, q2(S0 + Lr.green)]]);
   {
     const ms = [], rg = [];
-    for (const g of groups.values()) {
-      if (!g.cs || g.cs.isEmpty()) continue;
-      ms.push(G.slab(g.cs, S0, r2(S0 + g.h)));
-      rg.push([S0, r2(S0 + g.h)]);
-    }
+    const engraved = p.layers.roadMode === 'engraved' && !roads.isEmpty();
+    perBand(land, (piece, bd) => {
+      const top = q2(S0 + bd.t);
+      if (engraved) {
+        const zg = q2(top - Lr.road);
+        ms.push(G.stack3([[base, zg, piece], [zg, top, G.diff2(piece, roads)]]));
+      } else ms.push(G.slab(piece, base, top));
+      rg.push([base, top]);
+    });
+    // Fugen zwischen den Geländestufen zählen nicht als Oberfläche (Richtwerte)
+    let corr = 0;
+    for (const R of Rterr) corr -= 2 * csPerimeter(R.cs) * Math.max(0, S0 + R.t - TL.step - base);
+    add('land', 'Land', p.slots.land, G.compose3(ms), rg, { saCorr: corr });
+  }
+  {
+    const ms = [], rg = [];
+    perBand(waterVis, (piece, bd) => { const z1 = q2(Wt + bd.t); ms.push(G.slab(piece, base, z1)); rg.push([base, z1]); });
+    add('water', 'Wasser', p.slots.water, G.compose3(ms), rg);
+  }
+  const raised = (key, name, slot, region, h) => {
+    const ms = [], rg = [];
+    perBand(region, (piece, bd) => { const z0 = q2(S0 + bd.t), z1 = q2(S0 + bd.t + h); ms.push(G.slab(piece, z0, z1)); rg.push([z0, z1]); });
+    add(key, name, slot, G.compose3(ms), rg);
+  };
+  if (p.layers.roadMode !== 'engraved') raised('roads', 'Straßen', p.slots.roads, roads, Lr.road);
+  raised('rail', 'Bahn', p.slots.rail, rail, Lr.rail);
+  raised('green', 'Grün', p.slots.green, green, Lr.green);
+  if (bld) {
     progress('Gebäude zusammensetzen', 0.7);
-    add('buildings', 'Gebäude', p.slots.buildings, G.compose3(ms), rg);
+    const ms = [], rg = [];
+    let colLat = 0;
+    for (const col of bld.columns) {
+      const zTop = r2(S0 + col.k * G.LAYER);
+      perBand(col.cs, (piece, bd) => {
+        const z0 = q2(S0 + bd.t);
+        if (zTop - z0 < G.LAYER - 1e-6) return;
+        ms.push(G.slab(piece, z0, zTop));
+        rg.push([z0, zTop]);
+        colLat += csPerimeter(piece) * (zTop - z0);
+      });
+    }
+    // Häuser mit Sattel- oder Walmdach: konvexe Hülle aus Grundriss, Traufe und First
+    const W = G.wasm();
+    for (const h of bld.solids) {
+      const kb = h.kb || 0;
+      const z0 = (S0 + kb * G.LAYER) / G.ZU;
+      const zE = (S0 + (kb + h.kE) * G.LAYER) / G.ZU, zT = (S0 + (kb + h.kT) * G.LAYER) / G.ZU;
+      const pts = [];
+      for (const q of h.ring) pts.push([q[0], q[1], z0], [q[0], q[1], zE]);
+      for (const q of h.ridge) pts.push([q[0], q[1], zT]);
+      ms.push(G.track(W.Manifold.hull(pts)));
+      rg.push([r2(S0 + kb * G.LAYER), r2(S0 + (kb + h.kT) * G.LAYER)]);
+    }
+    add('buildings', 'Gebäude', p.slots.buildings, G.compose3(ms), rg, { saCorr: bld.trueLateral - colLat });
   }
   let markerTop = null;
   if (!M.isEmpty()) {
-    markerTop = q2(S0 + p.marker.height);
-    const capT = q2(Lr.capT);
-    if (p.slots.markerCap !== p.slots.marker && markerTop - capT > S0 + 0.2) {
-      add('marker', 'Markierung', p.slots.marker, G.slab(M, S0, markerTop - capT), [[S0, markerTop - capT]]);
-      add('markerCap', 'Markierung oben', p.slots.markerCap, G.slab(M, markerTop - capT, markerTop), [[markerTop - capT, markerTop]]);
-    } else {
-      add('marker', 'Markierung', p.slots.markerCap, G.slab(M, S0, markerTop), [[S0, markerTop]]);
+    let tM = 0;
+    if (terrain) {
+      const bb = G.bounds2(M);
+      for (const [x, y] of [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]], [(bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2]]) tM = Math.max(tM, levelAtMM(x, y));
     }
+    markerTop = q2(S0 + tM + p.marker.height);
+    const capT = q2(Lr.capT);
+    const two = p.slots.markerCap !== p.slots.marker && markerTop - capT > S0 + tM + 0.2;
+    const zBody = two ? q2(markerTop - capT) : markerTop;
+    const ms = [], rg = [];
+    perBand(M, (piece, bd) => {
+      const z0 = q2(S0 + bd.t);
+      if (zBody - z0 < G.LAYER - 1e-6) return;
+      ms.push(G.slab(piece, z0, zBody));
+      rg.push([z0, zBody]);
+    });
+    add('marker', 'Markierung', two ? p.slots.marker : p.slots.markerCap, G.compose3(ms), rg);
+    if (two) add('markerCap', 'Markierung oben', p.slots.markerCap, G.slab(M, zBody, markerTop), [[zBody, markerTop]]);
   }
 
   // ---- Rahmen, Schrift, Halterung ----
@@ -617,9 +745,17 @@ export function buildModel(osm, pIn, progress = () => {}) {
   const frameParts = [];
   let Zf = 0, keyholes = [];
   let textInfo = {};
+  let tEdge = 0;
+  if (terrain) {
+    // Der Rahmen muss das Gelände am Kartenrand überragen
+    const edge = G.diff2(MA, G.offset2(MA, -1.5, 'Miter'));
+    for (let i = Rterr.length - 1; i >= 0; i--) {
+      if (G.inter2(Rterr[i].cs, edge).area() > 0.5) { tEdge = Rterr[i].t; break; }
+    }
+  }
   if (mode !== 'none') {
     const ledgeT = mode === 'separate' ? q2(p.frame.ledgeT) : 0;
-    Zf = q2(ledgeT + S0 + p.frame.above);
+    Zf = q2(ledgeT + S0 + tEdge + p.frame.above);
     if (p.mount.keyholes) {
       if (Zf < KEYHOLE.channel + KEYHOLE.ceiling) warnings.push('Rahmen zu flach für Schlüssellöcher (mind. 6,4 mm) – Schlüssellöcher entfallen');
       else {
@@ -647,16 +783,23 @@ export function buildModel(osm, pIn, progress = () => {}) {
     }
   }
 
-  // Standfüße
+  // Standfüße bzw. Ständer (Kreis: eine Nut, die dem Rand folgt)
   const feet = [];
   let footSlot = null;
   if (mode !== 'none' && p.mount.feet) {
     const thick = Zf + (p.text.bottom && p.text.bottom.trim() ? raise : 0);
     footSlot = r2(thick + 0.3);
-    const fp = footProfile({ slotW: footSlot, tilt: p.mount.tilt });
-    const m = G.tidy3(G.slab(fp.prof, 0, q2(p.mount.footWidth)));
-    for (const nm of ['Standfuß 1', 'Standfuß 2']) feet.push({ key: 'foot', name: nm, slot: p.slots.feet, mesh: m, ranges: [[0, q2(p.mount.footWidth)]] });
+    if (p.shape === 'circle') {
+      const c = cradleSolid({ R: dims.outerW / 2, slotW: footSlot, tilt: p.mount.tilt });
+      const m = G.tidy3(G.track(c.m.scale([1, 1, 1 / G.ZU])));
+      feet.push({ key: 'foot', name: 'Ständer', slot: p.slots.feet, mesh: m, ranges: [[0, r2(c.height)]] });
+    } else {
+      const fp = footProfile({ slotW: footSlot, tilt: p.mount.tilt });
+      const m = G.tidy3(G.slab(fp.prof, 0, q2(p.mount.footWidth)));
+      for (const nm of ['Standfuß 1', 'Standfuß 2']) feet.push({ key: 'foot', name: nm, slot: p.slots.feet, mesh: m, ranges: [[0, q2(p.mount.footWidth)]] });
+    }
   }
+  const feetPlate = p.shape === 'circle' ? 'Ständer' : 'Standfüße';
 
   // ---- Objekte und Platten ----
   progress('Platten belegen', 0.88);
@@ -664,11 +807,11 @@ export function buildModel(osm, pIn, progress = () => {}) {
   const plates = [];
   if (mode === 'integrated') {
     plates.push({ name: 'Stadtkarte', objects: [{ name: `Stadtkarte ${title}`, parts: parts.concat(frameParts) }] });
-    if (feet.length) plates.push({ name: 'Standfüße', objects: feet.map((f) => ({ name: f.name, parts: [f] })) });
+    if (feet.length) plates.push({ name: feetPlate, objects: feet.map((f) => ({ name: f.name, parts: [f] })) });
   } else if (mode === 'separate') {
     plates.push({ name: 'Kartenplatte', objects: [{ name: `Kartenplatte ${title}`, parts }] });
     plates.push({ name: 'Rahmen', objects: [{ name: `Rahmen ${title}`, parts: frameParts }] });
-    if (feet.length) plates.push({ name: 'Standfüße', objects: feet.map((f) => ({ name: f.name, parts: [f] })) });
+    if (feet.length) plates.push({ name: feetPlate, objects: feet.map((f) => ({ name: f.name, parts: [f] })) });
   } else {
     plates.push({ name: 'Kartenplatte', objects: [{ name: `Kartenplatte ${title}`, parts }] });
   }
@@ -677,7 +820,11 @@ export function buildModel(osm, pIn, progress = () => {}) {
   const flush = flushMatrix(colors);
   for (const pl of plates) {
     const ps = pl.objects.flatMap((o) => o.parts);
-    for (const o of pl.objects) o.bbox = G.bbox3(G.union3(o.parts.map((q) => q.mesh)));
+    for (const o of pl.objects) {
+      // Umrisskasten aus den Teilen (ohne Boolesche Vereinigung)
+      const bs = o.parts.map((q) => G.bbox3(q.mesh));
+      o.bbox = [0, 1, 2].map((i) => Math.min(...bs.map((b) => b[i]))).concat([3, 4, 5].map((i) => Math.max(...bs.map((b) => b[i]))));
+    }
     const lf = layerFilaments(ps);
     const sw = swapEstimate(lf, flush, colors.length);
     const multi = sw.maxColorsInLayer > 1;
@@ -687,6 +834,11 @@ export function buildModel(osm, pIn, progress = () => {}) {
     pl.tower = tw;
     pl.primeTower = multi;
     layoutPlate(pl, warnings);
+  }
+  // Gelände mit mehreren Farben: auf jeder Stufe wechseln Straßen, Wasser und Land die Farbe
+  if (terrain && plates[0] && plates[0].swaps.swaps > 30) {
+    const n = plates[0].swaps.swaps;
+    warnings.push(`Gelände mit mehreren Farben ergibt ${n} Filamentwechsel (etwa ${Math.round((n * SWAP_SECONDS) / 60)} min zusätzlich und Spülmaterial). Schneller und sauberer geht Gelände mit der Vorlage „Zweifarbig“ oder „Einfarbig“.`);
   }
 
   // Vorschau-Zusammenbau (Produkt): Kartenplatte im Rahmen
@@ -703,11 +855,64 @@ export function buildModel(osm, pIn, progress = () => {}) {
     version: VERSION,
     scale, ratio: plan.ratio, groundW: plan.groundW, groundH: r2(plan.groundH),
     dims: { outerW: r2(dims.outerW), outerH: r2(dims.outerH), innerW: r2(dims.innerW), innerH: r2(dims.innerH) },
-    heights: { base, water: Wt, land: S0, frame: Zf, markerTop, footSlot },
+    heights: { base, water: Wt, land: S0, frame: Zf, markerTop, footSlot, terrainMax: Rterr.length ? Rterr[Rterr.length - 1].t : 0, terrainEdge: tEdge },
     keyholes: keyholes.length, text: textInfo, counts, sea: seaInfo,
     marker: markerPos, ms,
+    lod: { mpmm: r2(mpmm), detail: plan.detail, blocks: !!agg },
+    roofs: bld ? bld.stats.roofs : 0,
+    terrain: TL ? { levels: Rterr.length, step: TL.step, exaggeration: r2(TL.exagEff), range: Math.round(TL.range), low: Math.round(TL.lo), high: Math.round(TL.hi), flatWater } : null,
+    stand: feet.length && p.shape === 'circle' ? 'cradle' : feet.length ? 'feet' : null,
   };
   return { plates, assembled, meta, warnings, params: p, plan: { bbox: plan.bbox } };
+}
+
+/**
+ * Wasserflächen in einzelne Gewässer zerlegen: jeder Außenring mit den Löchern (Inseln),
+ * die in ihm liegen. Ohne decompose(), das bei sehr vielen Teilen überläuft.
+ */
+function waterComponents(cs, box) {
+  if (!cs || cs.isEmpty()) return [];
+  const polys = G.inter2(cs, G.rect2(box[2] - box[0], box[3] - box[1], (box[0] + box[2]) / 2, (box[1] + box[3]) / 2)).toPolygons();
+  const area = (r) => { let a = 0; for (let i = 0, n = r.length; i < n; i++) { const q = r[i], w = r[(i + 1) % n]; a += q[0] * w[1] - w[0] * q[1]; } return a / 2; };
+  const bb = (r) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const q of r) { if (q[0] < a) a = q[0]; if (q[1] < b) b = q[1]; if (q[0] > c) c = q[0]; if (q[1] > d) d = q[1]; } return [a, b, c, d]; };
+  const outers = [], holes = [];
+  for (const r of polys) {
+    const a = area(r);
+    if (a > 0) outers.push({ rings: [r], bb: bb(r), a });
+    else if (a < 0) holes.push(r);
+  }
+  for (const h of holes) {
+    const [x, y] = h[0];
+    let best = null;
+    for (const o of outers) {
+      if (x < o.bb[0] || x > o.bb[2] || y < o.bb[1] || y > o.bb[3]) continue;
+      if (pointInRing(o.rings[0], x, y) && (!best || o.a < best.a)) best = o;
+    }
+    if (best) best.rings.push(h);
+  }
+  return outers.map((o) => ({ rings: o.rings }));
+}
+
+/** Höhenbereiche zusammenfassen (für die Farbbelegung je Schicht genügt die Vereinigung). */
+function mergeRanges(rg) {
+  const s = rg.slice().sort((a, b) => a[0] - b[0]);
+  const out = [];
+  for (const r of s) {
+    const l = out[out.length - 1];
+    if (l && r[0] <= l[1] + 1e-9) l[1] = Math.max(l[1], r[1]);
+    else out.push([r[0], r[1]]);
+  }
+  return out;
+}
+
+/** Punkt in Polygon (gerade/ungerade Regel). */
+function pointInRing(ring, x, y) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], b = ring[j];
+    if ((a[1] > y) !== (b[1] > y) && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
 }
 
 function layoutPlate(pl, warnings) {

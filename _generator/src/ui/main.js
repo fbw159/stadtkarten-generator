@@ -2,6 +2,8 @@
 import { zipSync, strToU8 } from 'fflate';
 import { DEFAULTS, withDefaults, planGeometry, bboxCovers, fmtCoord, VERSION } from '../core/model.js';
 import { buildQuery, OVERPASS_SERVERS } from '../core/osm.js';
+import { DETAIL_RANK } from '../core/features.js';
+import { fetchDem, chooseZoom } from '../core/terrain.js';
 import { MapView } from './mapview.js';
 import { Preview } from './preview.js';
 
@@ -57,7 +59,8 @@ const KINDS = [['PLA', 'PLA Basic'], ['PLA-Matte', 'PLA Matte'], ['PETG-HF', 'PE
 // ---------------------------------------------------------------------------
 const S = {
   params: withDefaults({}),
-  osm: null, // { bbox, text, server, fetched, timestamp, bytes }
+  osm: null, // { bbox, text, server, fetched, timestamp, bytes, detail }
+  dem: null, // Höhendaten { bbox, z, tx0, ty0, w, h, data }
   search: null,
   worker: null,
   built: null,
@@ -87,9 +90,18 @@ function writeForm() {
   }
   $('#gw-range').value = p.groundWidth;
   for (const b of $$('#shape-seg button')) b.classList.toggle('on', b.dataset.shape === p.shape);
+  syncSegs();
   renderFilaments();
   renderSlots();
   updateVisibility();
+}
+
+/** Umschalter-Gruppen [data-seg] spiegeln den Wert ihres versteckten Feldes. */
+function syncSegs() {
+  for (const g of $$('[data-seg]')) {
+    const v = String(getPath(S.params, g.dataset.seg));
+    for (const b of g.querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === v);
+  }
 }
 
 function readForm() {
@@ -100,6 +112,7 @@ function readForm() {
     if (el.type === 'checkbox') v = el.checked;
     else if (el.type === 'number') { v = parseFloat(String(el.value).replace(',', '.')); if (!Number.isFinite(v)) v = getPath(DEFAULTS, path); }
     else if (el.dataset.num != null) v = parseInt(el.value, 10);
+    else if (el.dataset.numF != null) v = parseFloat(el.value);
     else v = el.value;
     if (el.type === 'number') {
       const mn = parseFloat(el.min), mx = parseFloat(el.max);
@@ -119,6 +132,41 @@ function updateVisibility() {
   for (const el of $$('.frame-sep')) el.classList.toggle('hidden', mode !== 'separate');
   for (const el of $$('.only-rect')) el.classList.toggle('hidden', p.shape !== 'rect');
   for (const el of $$('.not-circle')) el.classList.toggle('hidden', p.shape === 'circle');
+  for (const el of $$('.only-circle')) el.classList.toggle('hidden', p.shape !== 'circle' || mode === 'none');
+  for (const el of $$('.terrain-on')) el.classList.toggle('hidden', !(p.terrain && p.terrain.enabled));
+  $('#feet-label').textContent = p.shape === 'circle' ? 'Ständer zum Hinstellen' : 'Zwei Standfüße';
+  const ft = $('#slot-grid [data-slot="feet"] .t');
+  if (ft) ft.textContent = p.shape === 'circle' ? 'Ständer' : 'Standfüße';
+  const fh = { integrated: 'Karte und Rahmen in einem Druck.', separate: 'Rahmen separat, auch in eigener Farbe; die Karte wird von vorn eingedrückt.', none: 'Nur die Kartenplatte, z. B. als Untersetzer.' };
+  $('[data-hint="frame.mode"]').textContent = fh[mode] || '';
+  updateSummaries();
+}
+
+const fmtKm = (m) => (m >= 1000 ? `${fmtNum(m / 1000, m % 1000 ? 1 : 0)} km` : `${fmtNum(m)} m`);
+
+/** Kurzfassung der Einstellungen in den Kopfzeilen der Schritte. */
+function updateSummaries() {
+  const p = S.params;
+  const set = (k, html) => { const el = $(`[data-sum="${k}"]`); if (el) el.innerHTML = html; };
+  set('place', esc(`${p.name ? p.name + ', ' : ''}${fmtKm(p.groundWidth)}`));
+  const d = planGeometry(p).dims;
+  set('shape', esc(`${shapeName(p.shape)}, ${fmtNum(d.outerW)}${p.shape === 'rect' ? ' × ' + fmtNum(d.outerH) : ''} mm`));
+  const fm = { integrated: 'Einteilig', separate: 'Bilderrahmen', none: 'Ohne Rahmen' }[p.frame.mode];
+  const mounts = p.frame.mode === 'none' ? [] : [p.mount.keyholes ? 'Wand' : null, p.mount.feet ? (p.shape === 'circle' ? 'Ständer' : 'Füße') : null].filter(Boolean);
+  set('frame', esc([fm, ...mounts].join(', ')));
+  set('text', esc(p.text.top || p.text.bottom ? [p.text.top, p.text.bottom].filter(Boolean).join(' / ') : 'ohne Text'));
+  const mk = { heart: 'Herz', star: 'Stern', dot: 'Punkt', pin: 'Pin' }[p.marker.kind] || '';
+  set('marker', esc(p.marker.enabled ? `${mk}, ${p.marker.lat == null ? 'Kartenmitte' : 'eigener Punkt'}` : 'aus'));
+  const inc = p.include;
+  const items = [inc.buildings !== false ? (p.roofs === 'off' ? 'Gebäude' : 'Gebäude mit Dächern') : null, p.terrain && p.terrain.enabled ? 'Gelände' : null].filter(Boolean);
+  set('content', esc(items.join(', ') || 'nur Grundfläche'));
+  set('colors', p.filaments.map((f) => `<i class="dot" style="background:${esc(f.color)}"></i>`).join(''));
+  set('layers', esc(`Sockel ${fmtNum(p.layers.base, 1)} mm`));
+  set('back', esc(p.back.enabled ? 'mit Quellenhinweis' : 'glatt'));
+  set('order', esc(S.osm ? `${fmtNum(S.osm.bytes / 1e6, 1)} MB geladen` : 'keine Daten'));
+  // Markierung: wo sie steht
+  const mi = $('#marker-info');
+  if (mi) mi.textContent = !p.marker.enabled ? '' : p.marker.lat == null ? 'Steht in der Kartenmitte und wandert mit, wenn der Ausschnitt verschoben wird.' : `Steht auf ${p.marker.lat.toFixed(5)}, ${p.marker.lon.toFixed(5)}. „Auf Kartenmitte“ setzt sie zurück.`;
 }
 
 function renderFilaments() {
@@ -139,10 +187,10 @@ function renderSlots() {
   const g = $('#slot-grid');
   const fils = S.params.filaments;
   g.innerHTML = SLOT_ROWS.map(([k, label]) => {
-    const opts = fils.map((f, i) => `<option value="${i + 1}">${i + 1} · ${esc(f.label)}</option>`).join('');
+    const opts = fils.map((f, i) => `<option value="${i + 1}">${i + 1}: ${esc(f.label)}</option>`).join('');
     const cur = Math.min(S.params.slots[k] || 1, fils.length);
     const col = (fils[cur - 1] || {}).color || '#ccc';
-    return `<span><i class="dot" style="background:${esc(col)}"></i>${label}</span><select data-p="slots.${k}" data-num>${opts}</select>`;
+    return `<span data-slot="${k}"><i class="dot" style="background:${esc(col)}"></i><span class="t">${label}</span></span><select data-p="slots.${k}" data-num aria-label="Farbe für ${label}">${opts}</select>`;
   }).join('');
   for (const [k] of SLOT_ROWS) {
     const el = g.querySelector(`[data-p="slots.${k}"]`);
@@ -169,10 +217,25 @@ function refreshSelection() {
   mapView.setSelection(plan, S.params);
   const d = plan.dims;
   const mmPerM = plan.scale;
-  $('#scale-info').innerHTML = `Maßstab <b>1:${fmtNum(plan.ratio)}</b> · 1 mm ≙ ${fmtNum(1 / mmPerM, 1)} m · Kartenfläche ${fmtNum(d.innerW, 0)} × ${fmtNum(d.innerH, 0)} mm ≙ ${fmtNum(plan.groundW)} × ${fmtNum(plan.groundH)} m`;
-  const covered = S.osm && bboxCovers(S.osm.bbox, plan.bbox);
+  $('#scale-info').innerHTML = `Maßstab <b>1:${fmtNum(plan.ratio)}</b>, 1 mm auf der Karte sind ${fmtNum(1 / mmPerM, 1)} m.<br>Kartenfläche ${fmtNum(d.innerW, 0)} × ${fmtNum(d.innerH, 0)} mm für ${fmtNum(plan.groundW)} × ${fmtNum(plan.groundH)} m Gelände.`;
+  const covered = S.osm && bboxCovers(S.osm.bbox, plan.bbox) && (DETAIL_RANK[S.osm.detail || 'full'] >= DETAIL_RANK[plan.detail]);
+  $('#lod-info').textContent = lodHint(plan, S.params);
   $('#mapinfo').innerHTML = `<b>${esc(S.params.name || 'Stadtkarte')}</b> · ${esc(shapeName(S.params.shape))} ${fmtNum(d.outerW)} × ${fmtNum(d.outerH)} mm<br>Maßstab 1:${fmtNum(plan.ratio)} · Mitte ${S.params.center.lat.toFixed(5)}, ${S.params.center.lon.toFixed(5)}<br>${covered ? 'Kartendaten für diesen Ausschnitt sind geladen.' : 'Kartendaten werden beim Erzeugen geladen.'}`;
   return plan;
+}
+
+/** Was bei kleinem Maßstab vereinfacht wird (passend zu roadStyle und aggregation im Modell). */
+function lodHint(plan, p) {
+  const m = plan.mpmm, inc = p.include, out = [];
+  if (m > 40) out.push('Siedlungsflächen statt einzelner Gebäude', 'nur noch Haupt- und Durchgangsstraßen');
+  else {
+    if (m > 11 && inc.buildings !== false) out.push('Häuser zu Blöcken zusammengefasst');
+    if (m > 22) out.push('Nebenstraßen nur noch als Fugen zwischen den Blöcken');
+    else if (m > 10) out.push('Straßen schmaler');
+    if (m > 13 && inc.service) out.push('Zufahrten entfallen');
+  }
+  if (m > 8 && inc.footways) out.push('Fuß- und Radwege entfallen');
+  return out.length ? `Bei 1:${fmtNum(plan.ratio)} wird vereinfacht: ${out.join(', ')}.` : '';
 }
 
 function shapeName(s) {
@@ -180,10 +243,13 @@ function shapeName(s) {
 }
 
 let saveTimer = null;
-function paramsChanged(rebuildHint = true) {
+// commit: eine Eingabe ist abgeschlossen (nicht bei jedem Tastendruck) – erst dann wird die
+// Markierung geprüft, sonst ginge ein fester Punkt beim Tippen einer Zahl verloren.
+function paramsChanged(rebuildHint = true, commit = false) {
   readForm();
   updateVisibility();
-  refreshSelection();
+  const plan = refreshSelection();
+  if (commit) checkMarker(plan);
   renderSlotsColorsOnly();
   if (S.built && rebuildHint) setStatus('Einstellungen geändert – „Modell erzeugen“ aktualisiert die Vorschau.');
   if (preview && S.built) preview.recolor(S.params.filaments.map((f) => f.color), $('#chk-colors').checked);
@@ -191,6 +257,29 @@ function paramsChanged(rebuildHint = true) {
   saveTimer = setTimeout(() => {
     try { localStorage.setItem('stadtkarte.params', JSON.stringify(S.params)); } catch (e) { /* ohne Speicher weiter */ }
   }, 400);
+}
+
+/** Liegt die Markierung (eigener Punkt) noch im Ausschnitt? Sonst zurück in die Mitte. */
+function markerInside(plan, m) {
+  if (m.lat == null || m.lon == null) return true;
+  const [x, y] = plan.proj.toMM(m.lat, m.lon);
+  const d = plan.dims, r = (m.size || 7) / 2 + 0.8;
+  if (S.params.shape === 'circle') return Math.hypot(x, y) <= d.innerW / 2 - r;
+  if (S.params.shape === 'hex') {
+    const ap = d.innerH / 2 - r;
+    return [90, 30, -30].every((a) => Math.abs(x * Math.cos((a * Math.PI) / 180) + y * Math.sin((a * Math.PI) / 180)) <= ap);
+  }
+  return Math.abs(x) <= d.innerW / 2 - r && Math.abs(y) <= d.innerH / 2 - r;
+}
+
+function checkMarker(plan) {
+  const m = S.params.marker;
+  if (!m.enabled || markerInside(plan, m)) return;
+  m.lat = null;
+  m.lon = null;
+  refreshSelection();
+  updateSummaries();
+  toast('Die Markierung lag außerhalb des Ausschnitts und steht jetzt in der Kartenmitte.', 5000);
 }
 
 function renderSlotsColorsOnly() {
@@ -257,8 +346,9 @@ function placeName(a, fallback) {
 function pickResult(it) {
   S.search = it;
   S.params.center = { lat: it.lat, lon: it.lon };
-  S.params.marker.lat = it.lat;
-  S.params.marker.lon = it.lon;
+  // Markierung folgt der Kartenmitte (die jetzt auf dem Treffer liegt); festhalten mit „Auf Suchergebnis“
+  S.params.marker.lat = null;
+  S.params.marker.lon = null;
   if (it.place && (!S.params.text.top || S.params.text.top === DEFAULTS.text.top || S.params.text.top === (S.lastAutoTitle || ''))) {
     S.params.text.top = it.place.toUpperCase();
     S.lastAutoTitle = S.params.text.top;
@@ -281,8 +371,8 @@ function expandBbox(b, f) {
   return [b[0] - dl, b[1] - dn, b[2] + dl, b[3] + dn];
 }
 
-async function fetchOsm(bbox, signal) {
-  const q = buildQuery(bbox);
+async function fetchOsm(bbox, signal, detail = 'full') {
+  const q = buildQuery(bbox, { detail });
   const sel = $('#server-select').value;
   const order = [OVERPASS_SERVERS.find((s) => s.url === sel), ...OVERPASS_SERVERS.filter((s) => s.url !== sel)].filter(Boolean);
   let lastErr = null;
@@ -310,7 +400,7 @@ async function fetchOsm(bbox, signal) {
       const remark = (text.slice(-3000).match(/"remark"\s*:\s*"([^"]+)"/) || [])[1];
       if (remark && /error|timed out|out of memory/i.test(remark)) throw new Error('Overpass: ' + remark);
       const ts = (head.match(/"timestamp_osm_base"\s*:\s*"([^"]+)"/) || [])[1] || '';
-      return { bbox, text, server: srv.url, fetched: new Date().toISOString(), timestamp: ts, bytes: got };
+      return { bbox, text, server: srv.url, fetched: new Date().toISOString(), timestamp: ts, bytes: got, detail };
     } catch (e) {
       if (e.name === 'AbortError') throw e;
       lastErr = e;
@@ -396,18 +486,29 @@ async function generate(forceFetch = false) {
   if (S.busy) return;
   const p = readForm();
   const plan = planGeometry(p);
-  if (plan.groundW > 5000 && !confirm(`Der Ausschnitt ist ${fmtNum(plan.groundW / 1000, 1)} km breit. Das Laden kann einige Minuten dauern und viele Daten umfassen. Fortfahren?`)) return;
   S.busy = true;
   S.abort = new AbortController();
   $('#btn-build').disabled = true;
   try {
-    if (forceFetch || !S.osm || !bboxCovers(S.osm.bbox, plan.bbox)) {
-      S.osm = await fetchOsm(expandBbox(plan.bbox, 0.15), S.abort.signal);
+    const fresh = S.osm && bboxCovers(S.osm.bbox, plan.bbox) && DETAIL_RANK[S.osm.detail || 'full'] >= DETAIL_RANK[plan.detail];
+    if (forceFetch || !fresh) {
+      if (plan.groundW > 5000) toast(`Der Ausschnitt ist ${fmtNum(plan.groundW / 1000, 1)} km breit – das Laden kann eine Weile dauern.`, 5000);
+      S.osm = await fetchOsm(expandBbox(plan.bbox, 0.15), S.abort.signal, plan.detail);
       dataInfo();
+    }
+    let dem = null;
+    if (p.terrain && p.terrain.enabled) {
+      try {
+        dem = await ensureDem(plan, S.abort.signal);
+      } catch (e) {
+        if (e.name === 'AbortError') throw e;
+        toast('Höhendaten konnten nicht geladen werden (' + e.message + ') – die Karte wird flach erzeugt.', 7000);
+      }
     }
     busy('Rechenkern starten …', 0.31);
     const w = await newWorker();
-    const res = await w.call({ type: 'build', osmText: S.osm.text, params: JSON.parse(JSON.stringify(p)) }, [], 'build');
+    const demMsg = dem ? { ...dem, data: dem.data.slice() } : null;
+    const res = await w.call({ type: 'build', osmText: S.osm.text, params: JSON.parse(JSON.stringify(p)), dem: demMsg }, demMsg ? [demMsg.data.buffer] : [], 'build');
     S.built = res;
     S.builtParams = JSON.parse(JSON.stringify(p));
     preview.setData({ meshes: res.meshes, plates: res.plates, colors: p.filaments.map((f) => f.color) });
@@ -417,8 +518,9 @@ async function generate(forceFetch = false) {
     for (const b of $$('#downloads button')) b.disabled = false;
     showTab('preview');
     const n = res.report.issues.length, wn = res.warnings.length;
-    setStatus(`Modell fertig in ${fmtNum(res.meta.ms / 1000, 1)} s · ${n ? n + ' Fehler' : 'Prüfung ohne Fehler'}${wn ? ' · ' + wn + ' Hinweise' : ''}`);
-    if (n) toast('Die Prüfung meldet Fehler – siehe Prüfbericht.');
+    setStatus(`Modell fertig in ${fmtNum(res.meta.ms / 1000, 1)} s · ${n ? n + ' Fehler' : 'Prüfung ohne Fehler'}${wn ? ' · ' + wn + (wn === 1 ? ' Hinweis' : ' Hinweise') : ''}`);
+    if (n) toast('Die Prüfung meldet Fehler – siehe Prüfbericht.', 6000);
+    else if (wn) toast(`Hinweis: ${res.warnings[0]}${wn > 1 ? ` (${wn - 1} weitere im Prüfbericht)` : ''}`, 9000);
   } catch (e) {
     if (e.name === 'AbortError') setStatus('Abgebrochen.');
     else { console.error(e); toast(e.message || String(e), 8000); setStatus('Fehler: ' + (e.message || e)); }
@@ -427,6 +529,15 @@ async function generate(forceFetch = false) {
     $('#btn-build').disabled = false;
     busy(null);
   }
+}
+
+/** Höhendaten laden bzw. aus dem Zwischenspeicher nehmen. */
+async function ensureDem(plan, signal) {
+  const need = expandBbox(plan.bbox, 0.05);
+  if (S.dem && bboxCovers(S.dem.bbox, plan.bbox) && S.dem.z >= chooseZoom(need) - 1) return S.dem;
+  busy('Höhendaten laden …', 0.3);
+  S.dem = await fetchDem(need, { signal, onProgress: (f) => busy(`Höhendaten laden … ${Math.round(f * 100)} %`, 0.3) });
+  return S.dem;
 }
 
 function renderLegend() {
@@ -484,6 +595,7 @@ function renderReport(res) {
       <div class="kpi"><span>Rechenzeit</span><b>${fmtNum(m.ms / 1000, 1)} s</b></div>
     </div>
     ${issues}${warns}
+    ${extraInfo(m)}
     ${plates}
     <h3>So geht es weiter</h3>
     <ol>
@@ -492,6 +604,15 @@ function renderReport(res) {
       <li>Platte slicen, in der Vorschau Farbwechsel und Zeit kontrollieren, drucken.</li>
     </ol>
     <p class="hint">Material und Zeit sind Richtwerte (Testschnitt-Kalibrierung, ±20 %). Verbindlich sind die Werte von Bambu Studio nach dem Slicen. Kartendaten © OpenStreetMap-Mitwirkende (ODbL).</p>`;
+}
+
+function extraInfo(m) {
+  const out = [];
+  if (m.roofs) out.push(`${fmtNum(m.roofs)} Gebäude mit Sattel- oder Walmdach.`);
+  if (m.lod && m.lod.blocks) out.push(`Maßstab 1:${fmtNum(m.ratio)}: Häuser zu Blöcken zusammengefasst, Nebenstraßen ausgedünnt${m.counts && m.counts.builtUp ? ', Siedlungsflächen statt Einzelgebäuden' : ''}.`);
+  if (m.terrain) out.push(`Gelände: ${m.terrain.levels} Stufen zu je ${fmtNum(m.terrain.step, 1)} mm, Höhen von ${m.terrain.low} bis ${m.terrain.high} m, ${fmtNum(m.terrain.exaggeration, 1)}-fach überhöht${m.terrain.flatWater ? `, ${m.terrain.flatWater} Gewässer mit ebener Oberfläche` : ''}. Höhendaten: Terrain Tiles (Mapzen, AWS Open Data) aus SRTM und EU-DEM (Copernicus).`);
+  if (m.stand === 'cradle') out.push('Ständer für den Kreis: Die Nut folgt dem runden Rand, die Karte steht 12° nach hinten geneigt.');
+  return out.length ? `<p class="hint">${out.map(esc).join('<br>')}</p>` : '';
 }
 
 // ---------------------------------------------------------------------------
@@ -548,8 +669,23 @@ function orderJson(withData = true) {
   return JSON.stringify({
     app: 'Stadtkarten-Generator', version: VERSION, saved: new Date().toISOString(),
     params: S.builtParams || S.params,
-    osm: S.osm ? { bbox: S.osm.bbox, server: S.osm.server, fetched: S.osm.fetched, timestamp: S.osm.timestamp, bytes: S.osm.bytes, text: withData ? S.osm.text : undefined } : null,
+    osm: S.osm ? { bbox: S.osm.bbox, server: S.osm.server, fetched: S.osm.fetched, timestamp: S.osm.timestamp, bytes: S.osm.bytes, detail: S.osm.detail || 'full', text: withData ? S.osm.text : undefined } : null,
+    dem: S.dem && withData && (S.builtParams || S.params).terrain && (S.builtParams || S.params).terrain.enabled ? { ...S.dem, data: f32ToB64(S.dem.data) } : undefined,
   });
+}
+
+function f32ToB64(f) {
+  const u = new Uint8Array(f.buffer, f.byteOffset, f.byteLength);
+  let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+function b64ToF32(b) {
+  const bin = atob(b);
+  const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return new Float32Array(u.buffer);
 }
 
 async function dlAll() {
@@ -606,7 +742,8 @@ async function loadOrder(file) {
     const j = JSON.parse(await file.text());
     if (!j.params) throw new Error('Keine Auftragsdatei des Stadtkarten-Generators');
     S.params = withDefaults(j.params);
-    if (j.osm && j.osm.text) S.osm = { ...j.osm };
+    if (j.osm && j.osm.text) S.osm = { detail: 'full', ...j.osm };
+    S.dem = j.dem && j.dem.data ? { ...j.dem, data: b64ToF32(j.dem.data) } : null;
     writeForm();
     const plan = refreshSelection();
     mapView.fitTo(plan);
@@ -657,6 +794,16 @@ function init() {
     if (saved) S.params = withDefaults(saved);
   } catch (e) { /* Standardwerte */ }
   const fonts = JSON.parse($('#fonts-data').textContent).fonts;
+  // Überschriften in derselben Schrift wie die Rahmenbeschriftung (Fira Sans Bold)
+  try {
+    const f = fonts.find((x) => x.id === 'fira-b');
+    if (f && 'FontFace' in window) {
+      const bin = atob(f.b64);
+      const u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      new FontFace('Fira Sans UI', u.buffer, { weight: '700' }).load().then((ff) => document.fonts.add(ff)).catch(() => {});
+    }
+  } catch (e) { /* Systemschrift */ }
   $('#font-select').innerHTML = fonts.filter((f) => f.id !== 'fira-b').map((f) => `<option value="${f.id}">${esc(f.label)}</option>`).join('');
   $('#preset').innerHTML += Object.entries(PRESETS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
   $('#server-select').innerHTML = OVERPASS_SERVERS.map((s) => `<option value="${s.url}">${esc(s.name)}</option>`).join('');
@@ -665,12 +812,12 @@ function init() {
     onCenter: (ll, done) => {
       S.params.center = { lat: ll.lat, lon: ll.lng };
       refreshSelection();
-      if (done) paramsChanged();
+      if (done) paramsChanged(true, true);
     },
     onMarker: (ll, done) => {
       S.params.marker.lat = ll.lat;
       S.params.marker.lon = ll.lng;
-      if (done) paramsChanged();
+      if (done) paramsChanged(true, true);
     },
   });
   preview = new Preview($('#view3d'));
@@ -687,23 +834,37 @@ function init() {
   });
   $('#form').addEventListener('change', (e) => {
     if (e.target.id === 'preset') { applyPreset(e.target.value); e.target.value = ''; return; }
+    if (e.target.dataset.p === 'marker.enabled' && e.target.checked) {
+      // Einschalten: ohne gültigen eigenen Punkt steht die Markierung in der Kartenmitte
+      const m = S.params.marker;
+      readForm();
+      if (m.lat != null && !markerInside(planGeometry(S.params), m)) { m.lat = null; m.lon = null; }
+    }
     if (e.target.dataset.p && e.target.dataset.p.startsWith('filaments.')) { readForm(); renderSlots(); }
-    paramsChanged();
+    paramsChanged(true, true);
   });
   $('#gw-range').addEventListener('input', (e) => {
     $('[data-p="groundWidth"]').value = e.target.value;
-    paramsChanged();
   });
+  for (const g of $$('[data-seg]')) {
+    for (const b of g.querySelectorAll('button')) b.addEventListener('click', () => {
+      $(`[data-p="${g.dataset.seg}"]`).value = b.dataset.v;
+      for (const x of g.querySelectorAll('button')) x.classList.toggle('on', x === b);
+      // Wer eine Form der Markierung wählt, will sie auch sehen
+      if (g.dataset.seg === 'marker.kind') $('[data-p="marker.enabled"]').checked = true;
+      paramsChanged(true, true);
+    });
+  }
   for (const b of $$('#shape-seg button')) b.addEventListener('click', () => {
     $('[data-p="shape"]').value = b.dataset.shape;
     for (const x of $$('#shape-seg button')) x.classList.toggle('on', x === b);
-    paramsChanged();
+    paramsChanged(true, true);
     mapView.fitTo(refreshSelection());
   });
   $('#btn-search').addEventListener('click', doSearch);
   $('#q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });
-  $('#btn-center').addEventListener('click', () => { S.params.center = mapView.viewCenter(); refreshSelection(); paramsChanged(); });
-  $('#btn-north').addEventListener('click', () => { $('[data-p="rotation"]').value = 0; paramsChanged(); });
+  $('#btn-center').addEventListener('click', () => { S.params.center = mapView.viewCenter(); refreshSelection(); paramsChanged(true, true); });
+  $('#btn-north').addEventListener('click', () => { $('[data-p="rotation"]').value = 0; paramsChanged(true, true); });
   $('#btn-coords').addEventListener('click', () => {
     const m = S.params.marker;
     const lat = m.enabled && m.lat != null ? m.lat : S.params.center.lat;
@@ -711,10 +872,10 @@ function init() {
     $('[data-p="text.bottom"]').value = fmtCoord(lat, lon);
     paramsChanged();
   });
-  $('#btn-marker-center').addEventListener('click', () => { S.params.marker.lat = S.params.center.lat; S.params.marker.lon = S.params.center.lon; S.params.marker.enabled = true; writeForm(); paramsChanged(); });
+  $('#btn-marker-center').addEventListener('click', () => { S.params.marker.lat = null; S.params.marker.lon = null; S.params.marker.enabled = true; writeForm(); paramsChanged(true, true); });
   $('#btn-marker-search').addEventListener('click', () => {
     if (!S.search) { toast('Erst einen Ort suchen.'); return; }
-    S.params.marker.lat = S.search.lat; S.params.marker.lon = S.search.lon; S.params.marker.enabled = true; writeForm(); paramsChanged();
+    S.params.marker.lat = S.search.lat; S.params.marker.lon = S.search.lon; S.params.marker.enabled = true; writeForm(); paramsChanged(true, true);
   });
   $('#btn-fil-add').addEventListener('click', () => {
     if (S.params.filaments.length >= 4) { toast('Höchstens 4 Filamente (AMS).'); return; }
@@ -753,7 +914,7 @@ function init() {
   $('#btn-persp').addEventListener('click', () => preview.persp());
   $('#chk-colors').addEventListener('change', (e) => preview.recolor((S.builtParams || S.params).filaments.map((f) => f.color), e.target.checked));
   setStatus('Bereit. Ort suchen, Ausschnitt einstellen, „Modell erzeugen“.');
-  window.__app = { S, generate, planGeometry, preview, mapView, showTab };
+  window.__app = { S, generate, planGeometry, preview, mapView, showTab, writeForm, paramsChanged };
 }
 
 document.addEventListener('DOMContentLoaded', init);

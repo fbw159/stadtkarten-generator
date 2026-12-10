@@ -160,20 +160,20 @@ export function simplify2(a, eps = 0.01) {
 }
 
 /** Morphologisches Öffnen: entfernt alles, was schmaler als w ist. */
-export function opened(cs, w, seg = 12) {
+export function opened(cs, w, seg = 12, join = 'Round') {
   if (cs.isEmpty() || w <= 0) return cs;
-  const a = offset2(cs, -w / 2, 'Round', seg);
-  const b = offset2(a, w / 2, 'Round', seg);
+  const a = offset2(cs, -w / 2, join, seg);
+  const b = offset2(a, w / 2, join, seg);
   const c = simplify2(b, 0.005);
   freeExcept([cs, c], a, b);
   return c;
 }
 
 /** Morphologisches Schließen: füllt Spalten und Kerben, die schmaler als w sind. */
-export function closed(cs, w, seg = 12) {
+export function closed(cs, w, seg = 12, join = 'Round') {
   if (cs.isEmpty() || w <= 0) return cs;
-  const a = offset2(cs, w / 2, 'Round', seg);
-  const b = offset2(a, -w / 2, 'Round', seg);
+  const a = offset2(cs, w / 2, join, seg);
+  const b = offset2(a, -w / 2, join, seg);
   const c = simplify2(b, 0.005);
   freeExcept([cs, c], a, b);
   return c;

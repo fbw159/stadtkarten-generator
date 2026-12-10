@@ -89,7 +89,9 @@ export function makeReport(result) {
     for (const o of pl.objects) {
       const arr = o.union ? (o.unionArrays || (o.unionArrays = cleanArrays(o.union))) : o.parts[0].arrays;
       V += o.parts.reduce((s2, q) => s2 + G.vol3(q.mesh), 0);
-      SA += surfaceArea(arr);
+      // Säulenfugen (Gebäude, Geländestufen) schließt der Slicer – ihre Wände zählen nicht
+      const sa = surfaceArea(arr);
+      SA += Math.max(sa * 0.5, sa + o.parts.reduce((s2, q) => s2 + (q.saCorr || 0), 0));
     }
     pr.surface_mm2 = Math.round(SA);
     pr.model_g = Math.round(DENSITY * 1e-3 * (0.2362 * V + 0.5535 * SA));

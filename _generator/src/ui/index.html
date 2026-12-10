@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<!-- Stadtkarten-Generator 1.0 · 3D-Druckservice Rostock. Enthält manifold-3d (Apache-2.0), three.js (MIT),
+<!-- Stadtkarten-Generator 1.1 · 3D-Druckservice Rostock. Enthält manifold-3d (Apache-2.0), three.js (MIT),
      Leaflet (BSD-2-Clause), opentype.js (MIT), fflate (MIT) und die Schriften Fira Sans, Archivo Black,
      Pacifico (SIL OFL 1.1) – Lizenztexte in THIRD_PARTY_LICENSES.txt. Kartendaten © OpenStreetMap-Mitwirkende (ODbL). -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,7 +16,7 @@
 <header class="top">
   <div class="brand">
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#123e57"/><rect x="6" y="16" width="5" height="10" fill="#e9f1f4"/><rect x="13" y="9" width="6" height="17" fill="#e9f1f4"/><rect x="21" y="13" width="5" height="13" fill="#e9f1f4"/><rect x="4" y="26" width="24" height="2" fill="#00a6c0"/></svg>
-    <div><b>Stadtkarten-Generator</b><span>3D-Druckservice Rostock · Bambu Lab P1S · Version 1.0</span></div>
+    <div><b>Stadtkarten-Generator</b><span>3D-Druckservice Rostock · Bambu Lab P1S · Version 1.1</span></div>
   </div>
   <nav class="tabs" role="tablist">
     <button type="button" data-tab="map" class="on" role="tab">1 · Ausschnitt</button>
@@ -30,165 +30,230 @@
 <aside id="side">
   <form id="form" autocomplete="off" onsubmit="return false">
 
-  <details open>
-    <summary>Ort &amp; Ausschnitt</summary>
-    <div class="row search">
-      <input id="q" type="search" placeholder="Adresse, Ort oder „54.0887, 12.1405“" aria-label="Ort suchen">
-      <button type="button" id="btn-search">Suchen</button>
-    </div>
-    <ul id="results" class="results"></ul>
-    <div class="row two">
-      <label>Kartenbreite<span class="u">m</span><input type="number" data-p="groundWidth" min="150" max="10000" step="50"></label>
-      <label>Drehung<span class="u">°</span><input type="number" data-p="rotation" min="-180" max="180" step="1"></label>
-    </div>
-    <input type="range" id="gw-range" min="150" max="8000" step="50" aria-label="Kartenbreite">
-    <div class="row btns">
-      <button type="button" id="btn-center">Mitte = Kartenansicht</button>
-      <button type="button" id="btn-north">Norden oben</button>
-    </div>
-    <p class="hint" id="scale-info"></p>
-    <p class="hint">Den Ausschnitt auf der Karte am Mittelpunkt ⊕ verschieben, das Herz/den Stern an seinem Punkt.</p>
-  </details>
-
-  <details open>
-    <summary>Form &amp; Größe</summary>
-    <div class="seg" id="shape-seg">
-      <button type="button" data-shape="square">Quadrat</button>
-      <button type="button" data-shape="rect">Rechteck</button>
-      <button type="button" data-shape="circle">Kreis</button>
-      <button type="button" data-shape="hex">Sechseck</button>
-    </div>
-    <input type="hidden" data-p="shape">
-    <div class="row three">
-      <label>Breite<span class="u">mm</span><input type="number" data-p="width" min="60" max="236" step="1"></label>
-      <label class="only-rect">Höhe<span class="u">mm</span><input type="number" data-p="height" min="60" max="236" step="1"></label>
-      <label class="not-circle">Ecken<span class="u">mm</span><input type="number" data-p="corner" min="0" max="20" step="0.5"></label>
+  <details class="step" open>
+    <summary><i class="stepno" aria-hidden="true"></i><span class="ttl">Ort und Ausschnitt</span><span class="sum" data-sum="place"></span></summary>
+    <div class="body">
+      <div class="row search">
+        <input id="q" type="search" placeholder="Adresse, Ort oder „54.0887, 12.1405“" aria-label="Ort suchen">
+        <button type="button" id="btn-search">Suchen</button>
+      </div>
+      <ul id="results" class="results"></ul>
+      <div class="field">
+        <span class="lbl">Kartenbreite</span>
+        <div class="slider"><input type="range" id="gw-range" min="150" max="8000" step="50" aria-label="Kartenbreite"><label class="unit"><input type="number" data-p="groundWidth" min="150" max="10000" step="50" aria-label="Kartenbreite in Metern"><span>m</span></label></div>
+      </div>
+      <div class="field rot">
+        <label>Drehung<span class="unit"><input type="number" data-p="rotation" min="-180" max="180" step="1"><span>°</span></span></label>
+        <button type="button" id="btn-north">Norden oben</button>
+        <button type="button" id="btn-center" title="Setzt den Ausschnitt auf die Mitte der angezeigten Karte">Ausschnitt hierher</button>
+      </div>
+      <p class="hint" id="scale-info"></p>
+      <p class="hint">Auf der Karte am ⊕ den Ausschnitt verschieben, das Herz oder den Stern an seinem Symbol.</p>
     </div>
   </details>
 
-  <details open>
-    <summary>Rahmen &amp; Halterung</summary>
-    <label class="full">Rahmen
-      <select data-p="frame.mode">
-        <option value="integrated">Einteilig – Karte und Rahmen ein Druck</option>
-        <option value="separate">Bilderrahmen – Karte wird eingedrückt</option>
-        <option value="none">Ohne Rahmen (Platte)</option>
-      </select>
-    </label>
-    <div class="row two frame-on">
-      <label>Rahmenbreite<span class="u">mm</span><input type="number" data-p="frame.width" min="6" max="40" step="0.5"></label>
-      <label>Höhe über Karte<span class="u">mm</span><input type="number" data-p="frame.above" min="0.6" max="12" step="0.2"></label>
-    </div>
-    <div class="row two frame-sep">
-      <label>Spiel je Seite<span class="u">mm</span><input type="number" data-p="frame.clearance" min="0.1" max="1" step="0.05"></label>
-      <label class="chk"><input type="checkbox" data-p="frame.ribs"> Klemmrippen</label>
-    </div>
-    <div class="row checks frame-on">
-      <label class="chk"><input type="checkbox" data-p="mount.keyholes"> Schlüssellöcher (Wand)</label>
-      <label class="chk"><input type="checkbox" data-p="mount.feet"> 2 Standfüße</label>
+  <details class="step" open>
+    <summary><i class="stepno" aria-hidden="true"></i><span class="ttl">Form und Größe</span><span class="sum" data-sum="shape"></span></summary>
+    <div class="body">
+      <div class="seg" id="shape-seg" role="group" aria-label="Form">
+        <button type="button" data-shape="square">Quadrat</button>
+        <button type="button" data-shape="rect">Rechteck</button>
+        <button type="button" data-shape="circle">Kreis</button>
+        <button type="button" data-shape="hex">Sechseck</button>
+      </div>
+      <input type="hidden" data-p="shape">
+      <div class="field three">
+        <label>Breite<span class="unit"><input type="number" data-p="width" min="60" max="236" step="1"><span>mm</span></span></label>
+        <label class="only-rect">Höhe<span class="unit"><input type="number" data-p="height" min="60" max="236" step="1"><span>mm</span></span></label>
+        <label class="not-circle">Ecken<span class="unit"><input type="number" data-p="corner" min="0" max="20" step="0.5"><span>mm</span></span></label>
+      </div>
     </div>
   </details>
 
-  <details open class="frame-on">
-    <summary>Beschriftung auf dem Rahmen</summary>
-    <label class="full">Text oben<input type="text" data-p="text.top" maxlength="60"></label>
-    <label class="full">Text unten
-      <span class="inline"><input type="text" data-p="text.bottom" maxlength="80"><button type="button" id="btn-coords" title="Koordinaten der Markierung bzw. Kartenmitte einsetzen">Koordinaten</button></span>
-    </label>
-    <div class="row two">
-      <label>Schrift<select data-p="text.font" id="font-select"></select></label>
-      <label>Max. Versalhöhe<span class="u">mm</span><input type="number" data-p="text.cap" min="0" max="20" step="0.5" title="0 = automatisch"></label>
+  <details class="step">
+    <summary><i class="stepno" aria-hidden="true"></i><span class="ttl">Rahmen und Halterung</span><span class="sum" data-sum="frame"></span></summary>
+    <div class="body">
+      <div class="seg" data-seg="frame.mode" role="group" aria-label="Rahmen">
+        <button type="button" data-v="integrated">Einteilig</button>
+        <button type="button" data-v="separate">Bilderrahmen</button>
+        <button type="button" data-v="none">Ohne Rahmen</button>
+      </div>
+      <input type="hidden" data-p="frame.mode">
+      <p class="hint" data-hint="frame.mode"></p>
+      <div class="chips frame-on">
+        <label class="chip"><input type="checkbox" data-p="mount.keyholes"><span>Schlüssellöcher für die Wand</span></label>
+        <label class="chip"><input type="checkbox" data-p="mount.feet"><span id="feet-label">Zwei Standfüße</span></label>
+      </div>
+      <p class="hint only-circle frame-on">Beim Kreis gibt es statt zweier Füße einen Ständer, dessen Nut dem runden Rand folgt.</p>
+      <details class="fine frame-on">
+        <summary>Feineinstellungen</summary>
+        <div class="field two">
+          <label>Rahmenbreite<span class="unit"><input type="number" data-p="frame.width" min="6" max="40" step="0.5"><span>mm</span></span></label>
+          <label>Höhe über der Karte<span class="unit"><input type="number" data-p="frame.above" min="0.6" max="12" step="0.2"><span>mm</span></span></label>
+        </div>
+        <div class="field two frame-sep">
+          <label>Spiel je Seite<span class="unit"><input type="number" data-p="frame.clearance" min="0.1" max="1" step="0.05"><span>mm</span></span></label>
+          <label class="chip"><input type="checkbox" data-p="frame.ribs"><span>Klemmrippen</span></label>
+        </div>
+      </details>
     </div>
   </details>
 
-  <details>
-    <summary>Markierung (Herz, Stern …)</summary>
-    <label class="chk"><input type="checkbox" data-p="marker.enabled"> Markierung setzen</label>
-    <div class="row three">
-      <label>Form<select data-p="marker.kind"><option value="heart">Herz</option><option value="star">Stern</option><option value="dot">Punkt</option><option value="pin">Pin</option></select></label>
-      <label>Größe<span class="u">mm</span><input type="number" data-p="marker.size" min="3" max="30" step="0.5"></label>
-      <label>Höhe<span class="u">mm</span><input type="number" data-p="marker.height" min="1" max="20" step="0.2"></label>
-    </div>
-    <div class="row btns"><button type="button" id="btn-marker-center">Auf Kartenmitte</button><button type="button" id="btn-marker-search">Auf Suchergebnis</button></div>
-  </details>
-
-  <details>
-    <summary>Inhalt der Karte</summary>
-    <div class="row checks">
-      <label class="chk"><input type="checkbox" data-p="include.buildings"> Gebäude</label>
-      <label class="chk"><input type="checkbox" data-p="include.roads"> Straßen</label>
-      <label class="chk"><input type="checkbox" data-p="include.service"> Zufahrten</label>
-      <label class="chk"><input type="checkbox" data-p="include.footways"> Fuß- und Radwege</label>
-      <label class="chk"><input type="checkbox" data-p="include.rail"> Bahn</label>
-      <label class="chk"><input type="checkbox" data-p="include.tram"> Straßenbahn</label>
-      <label class="chk"><input type="checkbox" data-p="include.water"> Gewässer</label>
-      <label class="chk"><input type="checkbox" data-p="include.streams"> Bäche</label>
-      <label class="chk"><input type="checkbox" data-p="include.ditches"> Gräben</label>
-      <label class="chk"><input type="checkbox" data-p="include.green"> Grünflächen</label>
-      <label class="chk"><input type="checkbox" data-p="include.piers"> Molen, Stege</label>
-    </div>
-    <label class="full">Meer (Küstenlinie)
-      <select data-p="include.sea"><option value="auto">automatisch</option><option value="off">aus</option><option value="invert">umkehren (falls Land und Meer vertauscht sind)</option></select>
-    </label>
-    <div class="row three">
-      <label>Straßenbreite<span class="u">×</span><input type="number" data-p="roadFactor" min="0.3" max="3" step="0.1"></label>
-      <label>Gebäudehöhe<span class="u">×</span><input type="number" data-p="layers.bldScale" min="0.5" max="6" step="0.1"></label>
-      <label>Ohne Angabe<span class="u">m</span><input type="number" data-p="layers.defaultHeight" min="3" max="40" step="1" title="Höhe für Gebäude ohne Höhen- oder Geschossangabe"></label>
-    </div>
-    <div class="row three">
-      <label>Gebäude min.<span class="u">mm</span><input type="number" data-p="layers.bldMin" min="0.2" max="5" step="0.2"></label>
-      <label>Gebäude max.<span class="u">mm</span><input type="number" data-p="layers.bldMax" min="2" max="60" step="0.2"></label>
-      <label>Kleinstes Detail<span class="u">mm</span><input type="number" data-p="minFeature" min="0.4" max="1.5" step="0.05"></label>
+  <details class="step frame-on">
+    <summary><i class="stepno" aria-hidden="true"></i><span class="ttl">Beschriftung</span><span class="sum" data-sum="text"></span></summary>
+    <div class="body">
+      <label class="full">Text oben<input type="text" data-p="text.top" maxlength="60"></label>
+      <label class="full">Text unten
+        <span class="inline"><input type="text" data-p="text.bottom" maxlength="80"><button type="button" id="btn-coords" title="Koordinaten der Markierung bzw. der Kartenmitte einsetzen">Koordinaten</button></span>
+      </label>
+      <label class="full">Schrift<select data-p="text.font" id="font-select"></select></label>
+      <details class="fine">
+        <summary>Feineinstellungen</summary>
+        <div class="field two">
+          <label>Größte Versalhöhe<span class="unit"><input type="number" data-p="text.cap" min="0" max="20" step="0.5" title="0 = automatisch"><span>mm</span></span></label>
+        </div>
+        <p class="hint">0 bedeutet automatisch: Die Schrift wird so groß, wie der Rahmen es zulässt.</p>
+      </details>
     </div>
   </details>
 
-  <details>
-    <summary>Farben (Filamente)</summary>
-    <label class="full">Vorlage
-      <select id="preset"><option value="">– Vorlage wählen –</option></select>
-    </label>
-    <div id="fil-rows"></div>
-    <div class="row"><button type="button" id="btn-fil-add">+ Filament</button><button type="button" id="btn-fil-del">− Filament</button></div>
-    <p class="hint">Welches Teil in welcher Farbe gedruckt wird:</p>
-    <div id="slot-grid" class="slotgrid"></div>
+  <details class="step">
+    <summary><i class="stepno" aria-hidden="true"></i><span class="ttl">Markierung</span><span class="sum" data-sum="marker"></span></summary>
+    <div class="body">
+      <label class="switch"><input type="checkbox" data-p="marker.enabled"><span>Markierung setzen</span></label>
+      <div class="seg" data-seg="marker.kind" role="group" aria-label="Form der Markierung">
+        <button type="button" data-v="heart">♥ Herz</button>
+        <button type="button" data-v="star">★ Stern</button>
+        <button type="button" data-v="dot">● Punkt</button>
+        <button type="button" data-v="pin">Pin</button>
+      </div>
+      <input type="hidden" data-p="marker.kind">
+      <p class="hint" id="marker-info"></p>
+      <div class="row btns"><button type="button" id="btn-marker-center">Auf Kartenmitte</button><button type="button" id="btn-marker-search">Auf Suchergebnis</button></div>
+      <details class="fine">
+        <summary>Feineinstellungen</summary>
+        <div class="field two">
+          <label>Größe<span class="unit"><input type="number" data-p="marker.size" min="3" max="30" step="0.5"><span>mm</span></span></label>
+          <label>Höhe<span class="unit"><input type="number" data-p="marker.height" min="1" max="20" step="0.2"><span>mm</span></span></label>
+        </div>
+      </details>
+    </div>
   </details>
 
-  <details>
-    <summary>Höhen &amp; Schichten</summary>
-    <div class="row three">
-      <label>Sockel<span class="u">mm</span><input type="number" data-p="layers.base" min="1.2" max="8" step="0.2"></label>
-      <label>Land<span class="u">mm</span><input type="number" data-p="layers.land" min="0.2" max="3" step="0.2"></label>
-      <label>Wasser<span class="u">mm</span><input type="number" data-p="layers.water" min="0" max="3" step="0.2"></label>
+  <details class="step">
+    <summary><i class="stepno" aria-hidden="true"></i><span class="ttl">Karteninhalt</span><span class="sum" data-sum="content"></span></summary>
+    <div class="body">
+      <div class="chips">
+        <label class="chip"><input type="checkbox" data-p="include.buildings"><span>Gebäude</span></label>
+        <label class="chip"><input type="checkbox" data-p="include.roads"><span>Straßen</span></label>
+        <label class="chip"><input type="checkbox" data-p="include.service"><span>Zufahrten</span></label>
+        <label class="chip"><input type="checkbox" data-p="include.footways"><span>Fuß- und Radwege</span></label>
+        <label class="chip"><input type="checkbox" data-p="include.rail"><span>Bahn</span></label>
+        <label class="chip"><input type="checkbox" data-p="include.tram"><span>Straßenbahn</span></label>
+        <label class="chip"><input type="checkbox" data-p="include.water"><span>Gewässer</span></label>
+        <label class="chip"><input type="checkbox" data-p="include.streams"><span>Bäche</span></label>
+        <label class="chip"><input type="checkbox" data-p="include.ditches"><span>Gräben</span></label>
+        <label class="chip"><input type="checkbox" data-p="include.green"><span>Grünflächen</span></label>
+        <label class="chip"><input type="checkbox" data-p="include.piers"><span>Molen und Stege</span></label>
+      </div>
+      <div class="field">
+        <span class="lbl">Dächer</span>
+        <div class="seg" data-seg="roofs" role="group" aria-label="Dächer">
+          <button type="button" data-v="auto">Automatisch</button>
+          <button type="button" data-v="osm">Nur aus OSM</button>
+          <button type="button" data-v="off">Alle flach</button>
+        </div>
+        <input type="hidden" data-p="roofs">
+        <p class="hint">Automatisch: Sattel- und Walmdächer aus den OSM-Angaben, sonst für Wohnhäuser und Villen angenommen.</p>
+      </div>
+      <div class="field terrain">
+        <label class="switch"><input type="checkbox" data-p="terrain.enabled"><span>Gelände als Höhenrelief</span></label>
+        <div class="terrain-on">
+          <div class="field three">
+            <label>Überhöhung<span class="unit"><input type="number" data-p="terrain.exaggeration" min="0.5" max="10" step="0.5"><span>×</span></span></label>
+            <label>Stufen<select data-p="terrain.step" data-num-f><option value="0.2">0,2 mm</option><option value="0.4">0,4 mm</option><option value="0.6">0,6 mm</option></select></label>
+            <label>Höchstens<span class="unit"><input type="number" data-p="terrain.maxRelief" min="1" max="20" step="0.5"><span>mm</span></span></label>
+          </div>
+          <p class="hint">Das Gelände wird in Stufen gedruckt wie Höhenlinien. Mit mehreren Farben entstehen auf jeder Stufe Farbwechsel; ein- oder zweifarbig druckt es sich am schnellsten. Höhendaten: Terrain Tiles (SRTM, EU-DEM).</p>
+        </div>
+      </div>
+      <label class="full">Meer (aus der Küstenlinie)
+        <select data-p="include.sea"><option value="auto">automatisch</option><option value="off">aus</option><option value="invert">umkehren, falls Land und Meer vertauscht sind</option></select>
+      </label>
+      <p class="hint" id="lod-info"></p>
+      <details class="fine">
+        <summary>Feineinstellungen</summary>
+        <div class="field three">
+          <label>Straßenbreite<span class="unit"><input type="number" data-p="roadFactor" min="0.3" max="3" step="0.1"><span>×</span></span></label>
+          <label>Gebäudehöhe<span class="unit"><input type="number" data-p="layers.bldScale" min="0.5" max="6" step="0.1"><span>×</span></span></label>
+          <label title="Höhe für Gebäude ohne Höhen- oder Geschossangabe">Ohne Angabe<span class="unit"><input type="number" data-p="layers.defaultHeight" min="3" max="40" step="1"><span>m</span></span></label>
+        </div>
+        <div class="field three">
+          <label>Gebäude min.<span class="unit"><input type="number" data-p="layers.bldMin" min="0.2" max="5" step="0.2"><span>mm</span></span></label>
+          <label>Gebäude max.<span class="unit"><input type="number" data-p="layers.bldMax" min="2" max="60" step="0.2"><span>mm</span></span></label>
+          <label>Kleinstes Detail<span class="unit"><input type="number" data-p="minFeature" min="0.4" max="1.5" step="0.05"><span>mm</span></span></label>
+        </div>
+      </details>
     </div>
-    <div class="row three">
-      <label>Straßen<span class="u">mm</span><input type="number" data-p="layers.road" min="0.2" max="2" step="0.2"></label>
-      <label>Grün<span class="u">mm</span><input type="number" data-p="layers.green" min="0.2" max="2" step="0.2"></label>
-      <label>Bahn<span class="u">mm</span><input type="number" data-p="layers.rail" min="0.2" max="2" step="0.2"></label>
-    </div>
-    <label class="full">Straßen
-      <select data-p="layers.roadMode"><option value="raised">erhaben (eigene Farbe möglich)</option><option value="engraved">vertieft (Rillen im Land)</option></select>
-    </label>
-    <p class="hint">Alle Höhen sind Vielfache von 0,2 mm (Schichthöhe). Wasser liegt um „Land − Wasser“ tiefer als das Land.</p>
   </details>
 
-  <details>
-    <summary>Rückseite</summary>
-    <label class="chk"><input type="checkbox" data-p="back.enabled"> Quellenhinweis spiegelverkehrt einprägen</label>
-    <label class="full">Eigene Zeile (optional)<input type="text" data-p="back.custom" maxlength="60" placeholder="z. B. Shopname oder Datum"></label>
-    <p class="hint">„Kartendaten © OpenStreetMap-Mitwirkende“ ist die Quellenangabe, die die OSM-Lizenz (ODbL) für verkaufte Karten verlangt.</p>
+  <details class="step">
+    <summary><i class="stepno" aria-hidden="true"></i><span class="ttl">Farben</span><span class="sum" data-sum="colors"></span></summary>
+    <div class="body">
+      <label class="full">Vorlage
+        <select id="preset"><option value="">Vorlage wählen …</option></select>
+      </label>
+      <div id="fil-rows"></div>
+      <div class="row btns"><button type="button" id="btn-fil-add">Filament hinzufügen</button><button type="button" id="btn-fil-del">Letztes entfernen</button></div>
+      <p class="hint">Welches Teil in welcher Farbe gedruckt wird:</p>
+      <div id="slot-grid" class="slotgrid"></div>
+    </div>
   </details>
 
-  <details>
-    <summary>Auftrag &amp; Daten</summary>
-    <label class="full">Name des Auftrags / Titel<input type="text" data-p="name" maxlength="60"></label>
-    <div class="row btns">
-      <button type="button" id="btn-save">Auftrag speichern</button>
-      <button type="button" id="btn-load">Auftrag laden</button>
-      <input type="file" id="file-load" accept=".json,application/json" hidden>
+  <h3 class="group">Weitere Einstellungen</h3>
+
+  <details class="step extra">
+    <summary><span class="ttl">Höhen und Schichten</span><span class="sum" data-sum="layers"></span></summary>
+    <div class="body">
+      <div class="field three">
+        <label>Sockel<span class="unit"><input type="number" data-p="layers.base" min="1.2" max="8" step="0.2"><span>mm</span></span></label>
+        <label>Land<span class="unit"><input type="number" data-p="layers.land" min="0.2" max="3" step="0.2"><span>mm</span></span></label>
+        <label>Wasser<span class="unit"><input type="number" data-p="layers.water" min="0" max="3" step="0.2"><span>mm</span></span></label>
+      </div>
+      <div class="field three">
+        <label>Straßen<span class="unit"><input type="number" data-p="layers.road" min="0.2" max="2" step="0.2"><span>mm</span></span></label>
+        <label>Grün<span class="unit"><input type="number" data-p="layers.green" min="0.2" max="2" step="0.2"><span>mm</span></span></label>
+        <label>Bahn<span class="unit"><input type="number" data-p="layers.rail" min="0.2" max="2" step="0.2"><span>mm</span></span></label>
+      </div>
+      <label class="full">Darstellung der Straßen
+        <select data-p="layers.roadMode"><option value="raised">erhaben, eigene Farbe möglich</option><option value="engraved">vertieft, als Rillen im Land</option></select>
+      </label>
+      <p class="hint">Alle Höhen sind Vielfache von 0,2 mm (Schichthöhe). Wasser liegt um „Land − Wasser“ tiefer als das Land.</p>
     </div>
-    <label class="full">Datenquelle (Overpass-Server)<select id="server-select"></select></label>
-    <div class="row btns"><button type="button" id="btn-refetch">Daten neu laden</button></div>
-    <p class="hint" id="data-info">Noch keine Daten geladen.</p>
+  </details>
+
+  <details class="step extra">
+    <summary><span class="ttl">Rückseite</span><span class="sum" data-sum="back"></span></summary>
+    <div class="body">
+      <label class="switch"><input type="checkbox" data-p="back.enabled"><span>Quellenhinweis spiegelverkehrt einprägen</span></label>
+      <label class="full">Eigene Zeile (optional)<input type="text" data-p="back.custom" maxlength="60" placeholder="z. B. Shopname oder Datum"></label>
+      <p class="hint">„Kartendaten © OpenStreetMap-Mitwirkende“ ist die Quellenangabe, die die OSM-Lizenz (ODbL) für verkaufte Karten verlangt.</p>
+    </div>
+  </details>
+
+  <details class="step extra">
+    <summary><span class="ttl">Auftrag und Daten</span><span class="sum" data-sum="order"></span></summary>
+    <div class="body">
+      <label class="full">Name des Auftrags<input type="text" data-p="name" maxlength="60"></label>
+      <div class="row btns">
+        <button type="button" id="btn-save">Auftrag speichern</button>
+        <button type="button" id="btn-load">Auftrag laden</button>
+        <input type="file" id="file-load" accept=".json,application/json" hidden>
+      </div>
+      <label class="full">Datenquelle (Overpass-Server)<select id="server-select"></select></label>
+      <div class="row btns"><button type="button" id="btn-refetch">Daten neu laden</button></div>
+      <p class="hint" id="data-info">Noch keine Daten geladen.</p>
+    </div>
   </details>
   </form>
 

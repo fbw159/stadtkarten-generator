@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setup } from './lib.mjs';
 import { parseOverpass } from '../src/core/osm.js';
-import { buildModel } from '../src/core/model.js';
+import { buildModel, planGeometry } from '../src/core/model.js';
+import { synthDem } from './synth_dem.mjs';
 import { makeReport, makeStlFiles, make3mf } from '../src/core/export.js';
 import { freeAll } from '../src/core/geo.js';
 
@@ -22,6 +23,11 @@ export const VARIANTS = {
   C_ohne: { frame: { mode: 'none' }, width: 120, groundWidth: 900, center: at(150, 350), marker: { enabled: true, kind: 'pin', ...at(150, 300) } },
   A_meer: { center: at(0, 900), groundWidth: 1500, text: { top: 'OSTSEE' } },
   A_inland: { center: at(-600, -900), groundWidth: 1000, text: { top: 'INLAND' }, layers: { roadMode: 'engraved' } },
+  D_gelaende: { terrain: { enabled: true }, text: { top: 'ROSTOCK', bottom: 'mit Gelände' }, marker: { enabled: true }, mount: { feet: true }, _dem: 'synth' },
+  D_gelaende_kreis: { shape: 'circle', width: 190, frame: { mode: 'separate' }, terrain: { enabled: true, exaggeration: 3, step: 0.6, maxRelief: 8 }, text: { top: 'HÜGEL' }, mount: { feet: true }, _dem: 'synth' },
+  E_gross: { groundWidth: 4500, text: { top: 'ROSTOCK', bottom: '4,5 km' } },
+  E_sehrgross: { groundWidth: 9000, width: 160, text: { top: 'UMLAND' } },
+  F_flachdach: { roofs: 'off', text: { top: 'FLACHDÄCHER' } },
   A_einfarbig: { slots: { base: 1, land: 1, water: 1, roads: 1, rail: 1, green: 1, buildings: 1, marker: 1, markerCap: 1, frame: 1, text: 1, feet: 1 }, filaments: [{ color: '#F2F2F2', label: 'Weiß' }], text: { top: 'ROSTOCK' } },
 };
 
@@ -30,7 +36,9 @@ const OUT = process.env.OUT || 'out';
 for (const [name, params] of Object.entries(VARIANTS)) {
   if (filter && !name.includes(filter)) continue;
   const t0 = Date.now();
-  const res = buildModel(osm, { name: name.split('_')[1], ...params });
+  const { _dem, ...pp } = params;
+  const full = { name: name.split('_')[1], ...pp };
+  const res = buildModel(osm, full, () => {}, _dem ? { dem: synthDem(planGeometry(full).bbox) } : {});
   const rep = makeReport(res);
   const stl = makeStlFiles(res);
   const mf = make3mf(res);
