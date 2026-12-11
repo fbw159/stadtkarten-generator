@@ -9,7 +9,7 @@ await setup();
 let bad = 0, n = 0;
 for (const R of [40, 60, 75, 95, 100, 110, 118]) {
   for (const slotW of [5.3, 6.9, 7.5, 8.1, 9.1, 9.7, 11.7, 13.1]) {
-    for (const front of [2, 2.21, 2.35, 3, 4.6, 7, 10]) {
+    for (const front of [2, 4, 6, 8, 10, 14]) {
       for (const tilt of [8, 12, 15]) {
         const c = cradleSolid({ R, slotW, tilt, front });
         const a = meshArrays(G.track(c.m.scale([1, 1, 1 / G.ZU])));
@@ -20,7 +20,7 @@ for (const R of [40, 60, 75, 95, 100, 110, 118]) {
     }
   }
 }
-for (const slotW of [5.3, 7.5, 9.1, 13.1]) for (const front of [2, 2.3, 5, 10]) for (const tilt of [8, 12, 15]) {
+for (const slotW of [5.3, 6.9, 7.5, 9.1, 13.1]) for (const front of [2, 6, 10, 14]) for (const tilt of [8, 12, 15]) {
   const fp = footProfile({ slotW, tilt, front });
   const m = G.slab(fp.prof, 0, 16);
   const a = meshArrays(m);

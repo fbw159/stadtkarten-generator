@@ -333,13 +333,13 @@
     "swaps_py": 10,
     "swaps_js": 10,
     "max_colors_py": 3,
-    "scan_s": 4.7,
+    "scan_s": 5.6,
     "prusa": {
      "rc": 0,
-     "time_s": 9183,
-     "g": 84.88
+     "time_s": 9091,
+     "g": 84.7
     },
-    "volume_cm3": 118.18
+    "volume_cm3": 118.02
    },
    {
     "plate": 2,
@@ -347,49 +347,49 @@
     "overlaps": [],
     "unsupported": 0,
     "unsupported_examples": [],
-    "thin_layers": 19,
+    "thin_layers": 21,
     "thin_examples": [
      [
-      10.1,
+      13.3,
       1,
-      0.522
+      0.859
      ],
      [
-      12.1,
+      13.5,
       1,
-      0.417
+      0.494
      ],
      [
-      12.3,
+      16.3,
       1,
-      1.297
+      0.809
      ],
      [
-      12.5,
+      16.5,
       1,
-      0.713
+      0.43
      ],
      [
-      12.7,
+      20.5,
       1,
-      0.623
+      0.412
      ],
      [
-      12.9,
+      20.7,
       1,
-      0.578
+      0.472
      ]
     ],
     "swaps_py": 0,
     "swaps_js": 0,
     "max_colors_py": 1,
-    "scan_s": 0.2,
+    "scan_s": 0.3,
     "prusa": {
      "rc": 0,
-     "time_s": 2202,
-     "g": 22.05
+     "time_s": 3004,
+     "g": 33.25
     },
-    "volume_cm3": 50.2
+    "volume_cm3": 84.01
    }
   ]
  },
@@ -611,10 +611,10 @@
     "swaps_py": 10,
     "swaps_js": 10,
     "max_colors_py": 3,
-    "scan_s": 5.8,
+    "scan_s": 6.4,
     "prusa": {
      "rc": 0,
-     "time_s": 12600,
+     "time_s": 12599,
      "g": 118.59
     },
     "volume_cm3": 165.08
@@ -633,10 +633,10 @@
     "scan_s": 0.1,
     "prusa": {
      "rc": 0,
-     "time_s": 807,
-     "g": 7.58
+     "time_s": 1157,
+     "g": 12.58
     },
-    "volume_cm3": 12.77
+    "volume_cm3": 24.77
    }
   ]
  },
@@ -858,10 +858,10 @@
     "swaps_py": 6,
     "swaps_js": 6,
     "max_colors_py": 3,
-    "scan_s": 2.7,
+    "scan_s": 3.2,
     "prusa": {
      "rc": 0,
-     "time_s": 7105,
+     "time_s": 7108,
      "g": 67.88
     },
     "volume_cm3": 82.68
@@ -916,7 +916,7 @@
     "swaps_py": 1,
     "swaps_js": 1,
     "max_colors_py": 1,
-    "scan_s": 0.2,
+    "scan_s": 0.3,
     "prusa": {
      "rc": 0,
      "time_s": 4041,
@@ -938,10 +938,10 @@
     "scan_s": 0.1,
     "prusa": {
      "rc": 0,
-     "time_s": 843,
-     "g": 8.49
+     "time_s": 1141,
+     "g": 12.53
     },
-    "volume_cm3": 14.64
+    "volume_cm3": 24.31
    }
   ]
  },
@@ -1107,7 +1107,7 @@
     "swaps_py": 82,
     "swaps_js": 82,
     "max_colors_py": 4,
-    "scan_s": 25.2,
+    "scan_s": 31.7,
     "prusa": {
      "rc": 0,
      "time_s": 15917,
@@ -1129,10 +1129,10 @@
     "scan_s": 0.1,
     "prusa": {
      "rc": 0,
-     "time_s": 820,
-     "g": 7.35
+     "time_s": 1166,
+     "g": 12.47
     },
-    "volume_cm3": 12.15
+    "volume_cm3": 23.85
    }
   ]
  },
@@ -1242,7 +1242,7 @@
     "swaps_py": 75,
     "swaps_js": 75,
     "max_colors_py": 4,
-    "scan_s": 15.6,
+    "scan_s": 17.8,
     "prusa": {
      "rc": 0,
      "time_s": 8871,
@@ -1298,49 +1298,49 @@
     "overlaps": [],
     "unsupported": 0,
     "unsupported_examples": [],
-    "thin_layers": 20,
+    "thin_layers": 14,
     "thin_examples": [
      [
-      11.7,
+      15.7,
       1,
-      1.182
+      0.501
      ],
      [
-      11.9,
+      20.5,
       1,
-      0.628
+      0.659
      ],
      [
-      12.1,
+      20.7,
       1,
-      0.545
+      0.418
      ],
      [
-      12.3,
+      26.1,
       1,
-      0.502
+      0.504
      ],
      [
-      12.5,
+      26.3,
       1,
-      0.499
+      0.508
      ],
      [
-      12.7,
+      26.5,
       1,
-      0.469
+      0.506
      ]
     ],
     "swaps_py": 0,
     "swaps_js": 0,
     "max_colors_py": 1,
-    "scan_s": 0.2,
+    "scan_s": 0.3,
     "prusa": {
      "rc": 0,
-     "time_s": 2350,
-     "g": 24.38
+     "time_s": 3164,
+     "g": 35.28
     },
-    "volume_cm3": 55.04
+    "volume_cm3": 86.67
    }
   ]
  },
@@ -1654,6 +1654,363 @@
      "g": 118.28
     },
     "volume_cm3": 164.91
+   }
+  ]
+ },
+ {
+  "name": "G_sechseck_fuesse",
+  "verify_errors": [],
+  "verify_warnings": [],
+  "lib3mf_ok": true,
+  "plates": [
+   {
+    "plate": 1,
+    "name": "Stadtkarte",
+    "overlaps": [],
+    "unsupported": 52,
+    "unsupported_examples": [
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       89.4,
+       126.0,
+       89.8,
+       126.4
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       93.5,
+       126.0,
+       93.9,
+       126.4
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       120.0,
+       127.1,
+       120.4,
+       127.5
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       93.5,
+       127.6,
+       93.9,
+       128.0
+      ]
+     ],
+     [
+      0.7,
+      0.95,
+      0.48,
+      [
+       103.7,
+       126.0,
+       105.0,
+       128.7
+      ]
+     ]
+    ],
+    "thin_layers": 30,
+    "thin_examples": [
+     [
+      0.1,
+      1,
+      7.695
+     ],
+     [
+      0.3,
+      1,
+      7.695
+     ],
+     [
+      0.5,
+      1,
+      7.695
+     ],
+     [
+      2.5,
+      1,
+      0.698
+     ],
+     [
+      2.7,
+      1,
+      0.698
+     ],
+     [
+      2.9,
+      1,
+      0.698
+     ]
+    ],
+    "swaps_py": 10,
+    "swaps_js": 10,
+    "max_colors_py": 3,
+    "scan_s": 4.9,
+    "prusa": {
+     "rc": 0,
+     "time_s": 8639,
+     "g": 78.69
+    },
+    "volume_cm3": 110.16
+   },
+   {
+    "plate": 2,
+    "name": "Standf\u00fc\u00dfe",
+    "overlaps": [],
+    "unsupported": 0,
+    "unsupported_examples": [],
+    "thin_layers": 0,
+    "thin_examples": [],
+    "swaps_py": 0,
+    "swaps_js": 0,
+    "max_colors_py": 1,
+    "scan_s": 0.1,
+    "prusa": {
+     "rc": 0,
+     "time_s": 1157,
+     "g": 12.58
+    },
+    "volume_cm3": 24.77
+   }
+  ]
+ },
+ {
+  "name": "G_kreis_koordinaten",
+  "verify_errors": [],
+  "verify_warnings": [
+   "/3D/Objects/object_1.model#1: 8 entartete Dreiecke"
+  ],
+  "lib3mf_ok": true,
+  "plates": [
+   {
+    "plate": 1,
+    "name": "Kartenplatte",
+    "overlaps": [],
+    "unsupported": 50,
+    "unsupported_examples": [
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       92.8,
+       125.1,
+       93.2,
+       125.5
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       88.7,
+       125.1,
+       89.1,
+       125.5
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       119.3,
+       126.2,
+       119.7,
+       126.6
+      ]
+     ],
+     [
+      0.7,
+      0.12,
+      0.38,
+      [
+       92.8,
+       126.7,
+       93.2,
+       127.1
+      ]
+     ],
+     [
+      0.7,
+      0.95,
+      0.48,
+      [
+       103.0,
+       125.1,
+       104.3,
+       127.8
+      ]
+     ]
+    ],
+    "thin_layers": 26,
+    "thin_examples": [
+     [
+      0.1,
+      1,
+      7.573
+     ],
+     [
+      0.3,
+      1,
+      7.573
+     ],
+     [
+      0.5,
+      1,
+      7.573
+     ],
+     [
+      2.5,
+      1,
+      0.675
+     ],
+     [
+      2.7,
+      1,
+      0.675
+     ],
+     [
+      2.9,
+      1,
+      0.675
+     ]
+    ],
+    "swaps_py": 10,
+    "swaps_js": 10,
+    "max_colors_py": 3,
+    "scan_s": 5.1,
+    "prusa": {
+     "rc": 0,
+     "time_s": 7475,
+     "g": 62.96
+    },
+    "volume_cm3": 76.17
+   },
+   {
+    "plate": 2,
+    "name": "Rahmen",
+    "overlaps": [],
+    "unsupported": 2,
+    "unsupported_examples": [
+     [
+      4.9,
+      125.57,
+      8.17,
+      [
+       214.4,
+       139.9,
+       222.6,
+       157.1
+      ]
+     ],
+     [
+      4.9,
+      125.57,
+      8.17,
+      [
+       33.4,
+       139.9,
+       41.6,
+       157.1
+      ]
+     ]
+    ],
+    "thin_layers": 3,
+    "thin_examples": [
+     [
+      8.3,
+      3,
+      1.052
+     ],
+     [
+      8.5,
+      3,
+      1.052
+     ],
+     [
+      8.7,
+      3,
+      1.052
+     ]
+    ],
+    "swaps_py": 1,
+    "swaps_js": 1,
+    "max_colors_py": 1,
+    "scan_s": 0.6,
+    "prusa": {
+     "rc": 0,
+     "time_s": 3589,
+     "g": 40.22
+    },
+    "volume_cm3": 69.33
+   },
+   {
+    "plate": 3,
+    "name": "St\u00e4nder",
+    "overlaps": [],
+    "unsupported": 0,
+    "unsupported_examples": [],
+    "thin_layers": 23,
+    "thin_examples": [
+     [
+      13.3,
+      1,
+      1.566
+     ],
+     [
+      13.5,
+      1,
+      0.668
+     ],
+     [
+      13.7,
+      1,
+      0.565
+     ],
+     [
+      13.9,
+      1,
+      0.516
+     ],
+     [
+      14.1,
+      1,
+      0.495
+     ],
+     [
+      16.1,
+      1,
+      1.145
+     ]
+    ],
+    "swaps_py": 0,
+    "swaps_js": 0,
+    "max_colors_py": 1,
+    "scan_s": 0.3,
+    "prusa": {
+     "rc": 0,
+     "time_s": 3190,
+     "g": 35.25
+    },
+    "volume_cm3": 88.13
    }
   ]
  }

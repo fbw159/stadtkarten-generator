@@ -118,18 +118,28 @@ export function keyholeProfile(kind, cx, cy, rotDeg = 0) {
 // ---------------------------------------------------------------------------
 // Standfuß: Seitenprofil (x = Tiefe von vorn nach hinten, y = Höhe)
 // ---------------------------------------------------------------------------
-export function footProfile({ slotW, tilt = 12, depth = 10, front = depth, floor = 3, wall = 3.2, length = 56, base = 4.5 }) {
+/**
+ * Maße von Standfüßen und Ständer (mm). Die Nut sitzt 26 mm hinter der Vorderkante, der Fuß reicht
+ * 50 mm dahinter: Eine 200-mm-Karte hat bei 12° Neigung ihren Schwerpunkt etwa 21 mm hinter der
+ * Nut, es bleiben also fast 30 mm Reserve gegen Umkippen nach hinten (Version 1.0/1.1: 30 mm Fuß
+ * hinter der Nut, nur 9 mm Reserve – ein quadratisches Modell ist im Probedruck umgefallen).
+ * Die Nutwände sind 14 mm hoch (vorher 10 mm). CRADLE_FRONT: vordere Kante des Kreis-Ständers, wenn
+ * unten Text steht – der Text sitzt dann kleiner darüber.
+ */
+export const FOOT = { length: 76, slotAt: 26, floor: 3, base: 4.5, wall: 3.2, depth: 14, clr: 0.3 };
+export const CRADLE_FRONT = 6;
+
+export function footProfile({ slotW, tilt = 12, depth = FOOT.depth, front = depth, floor = FOOT.floor, wall = FOOT.wall, length = FOOT.length, base = FOOT.base, slotAt = FOOT.slotAt }) {
   const b = (tilt * Math.PI) / 180;
   const u = [Math.sin(b), Math.cos(b)]; // Schlitzachse (nach hinten geneigt)
   const n = [Math.cos(b), -Math.sin(b)]; // quer zum Schlitz
-  const xs = length * 0.46, ys = floor;
+  const xs = slotAt, ys = floor;
   const P = (s, t) => [xs + n[0] * s + u[0] * t, ys + n[1] * s + u[1] * t];
   const half = slotW / 2 + wall;
   const block = poly2([[P(-half, -floor), P(half, -floor), P(half, depth), P(-half, depth)]]);
   const foot = rect2(length, base, length / 2, base / 2);
   let body = track(wasm().CrossSection.hull([block, foot]));
-  // Vordere Nutwand nur `front` hoch: Sie verdeckt sonst den unteren Text auf dem Rahmen.
-  // Halt gibt die hintere Wand – die Karte lehnt sich nach hinten an.
+  // Vordere Nutwand wahlweise niedriger als die hintere (Standard: gleich hoch)
   if (front < depth) body = diff2(body, poly2([[P(-length - 20, front), P(-slotW / 2, front), P(-slotW / 2, depth + 40), P(-length - 20, depth + 40)]]));
   // Ecken runden
   body = offset2(offset2(body, -1.6, 'Round', 32), 1.6, 'Round', 32);
@@ -147,7 +157,7 @@ export function footProfile({ slotW, tilt = 12, depth = 10, front = depth, floor
  * R = Außenradius der Karte (mm), slotW = Nutbreite (Kartendicke + Spiel).
  * Rückgabe: { m: Manifold in Millimetern (Unterseite z = 0, Länge entlang x), length, height }.
  */
-export function cradleSolid({ R, slotW, tilt = 12, depth = 10, front = depth, floor = 3, wall = 3.2, footLen = 56, base = 4.5, clr = 0.3 }) {
+export function cradleSolid({ R, slotW, tilt = 12, depth = FOOT.depth, front = depth, floor = FOOT.floor, wall = FOOT.wall, footLen = FOOT.length, base = FOOT.base, clr = FOOT.clr, slotAt = FOOT.slotAt }) {
   const W = wasm();
   const b = (tilt * Math.PI) / 180;
   const u = [Math.sin(b), Math.cos(b)], n = [Math.cos(b), -Math.sin(b)];
@@ -157,7 +167,7 @@ export function cradleSolid({ R, slotW, tilt = 12, depth = 10, front = depth, fl
   const tTop = Rc - Math.sqrt(Ri * Ri - (Lb / 2) ** 2); // Höhe der Bogenenden über dem Nutgrund
   const tmax = tTop + 1.5;
   // Seitenprofil (x = Tiefe von vorn nach hinten, y = Höhe), wie beim Standfuß, nur höher
-  const xs = footLen * 0.46, ys = floor;
+  const xs = slotAt, ys = floor;
   const P = (s, t) => [xs + n[0] * s + u[0] * t, ys + n[1] * s + u[1] * t];
   const half = slotW / 2 + wall;
   const block = poly2([[P(-half, -floor), P(half, -floor), P(half, tmax), P(-half, tmax)]]);
@@ -176,7 +186,7 @@ export function cradleSolid({ R, slotW, tilt = 12, depth = 10, front = depth, fl
   const groove = track(track(W.Manifold.cylinder(slotW, Rc, Rc, 512, true).rotate([rotX, 0, 0])).translate(C));
   m = track(m.subtract(inner));
   m = track(m.subtract(groove));
-  // Vordere Nutwand niedriger (nur `front` mm über den Rand), damit der untere Text lesbar bleibt:
+  // Vordere Nutwand niedriger (nur `front` mm über den Rand), der untere Text sitzt darüber:
   // Zylinder mit Radius R − front über alles vor der Nut (auch die schräge Vorderseite bis zum Fuß)
   if (front < depth) {
     // endet 0,5 mm in der Nut statt genau auf ihrer Vorderfläche (gleiche Ebenen ergeben Splitter)

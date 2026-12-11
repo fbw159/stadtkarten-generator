@@ -132,7 +132,10 @@ function updateVisibility() {
   for (const el of $$('.frame-sep')) el.classList.toggle('hidden', mode !== 'separate');
   for (const el of $$('.only-rect')) el.classList.toggle('hidden', p.shape !== 'rect');
   for (const el of $$('.not-circle')) el.classList.toggle('hidden', p.shape === 'circle');
-  for (const el of $$('.only-circle')) el.classList.toggle('hidden', p.shape !== 'circle' || mode === 'none');
+  const fh2 = mode === 'none' ? ''
+    : p.shape === 'circle' ? (p.mount.feet ? 'Der Kreis steht in einem Ständer, dessen Nut dem runden Rand folgt. Der untere Text wird dafür kleiner und sitzt über der vorderen Kante des Ständers.' : 'Beim Kreis gibt es statt zweier Füße einen Ständer, dessen Nut dem runden Rand folgt.')
+      : p.mount.feet ? 'Die beiden Füße links und rechts neben den unteren Text stellen, möglichst weit außen.' : '';
+  $('#feet-hint').textContent = fh2;
   for (const el of $$('.terrain-on')) el.classList.toggle('hidden', !(p.terrain && p.terrain.enabled));
   $('#feet-label').textContent = p.shape === 'circle' ? 'Ständer zum Hinstellen' : 'Zwei Standfüße';
   const ft = $('#slot-grid [data-slot="feet"] .t');
@@ -637,8 +640,8 @@ function extraInfo(m) {
   if (m.roofs) out.push(`${fmtNum(m.roofs)} Gebäude mit Sattel- oder Walmdach.`);
   if (m.lod && m.lod.blocks) out.push(`Maßstab 1:${fmtNum(m.ratio)}: Häuser zu Blöcken zusammengefasst, Nebenstraßen ausgedünnt${m.counts && m.counts.builtUp ? ', Siedlungsflächen statt Einzelgebäuden' : ''}.`);
   if (m.terrain) out.push(`Gelände: ${m.terrain.levels} Stufen zu je ${fmtNum(m.terrain.step, 1)} mm, Höhen von ${m.terrain.low} bis ${m.terrain.high} m, ${fmtNum(m.terrain.exaggeration, 1)}-fach überhöht${m.terrain.flatWater ? `, ${m.terrain.flatWater} Gewässer mit ebener Oberfläche` : ''}. ${TERRAIN_CREDIT}`);
-  if (m.stand === 'cradle') out.push(`Ständer für den Kreis: Die Nut folgt dem runden Rand, die Karte steht 12° nach hinten geneigt.${m.standFront < 10 ? ` Die vordere Kante ist nur ${fmtNum(m.standFront, 1)} mm hoch, damit der untere Text lesbar bleibt.` : ''}`);
-  if (m.stand === 'feet' && m.standFront < 10) out.push(`Standfüße: vordere Kante ${fmtNum(m.standFront, 1)} mm hoch, der untere Text bleibt lesbar, auch wenn ein Fuß darunter steht.`);
+  if (m.stand === 'cradle') out.push(`Ständer für den Kreis: Die Nut folgt dem runden Rand, die Karte steht 12° nach hinten geneigt.${m.standFront < 14 ? ` Vorne ist die Kante ${fmtNum(m.standFront, 0)} mm hoch; der untere Text sitzt darüber (Versalhöhe ${fmtNum(m.text.bottom || 0, 1)} mm).` : ''}`);
+  if (m.stand === 'feet') out.push('Standfüße: 14 mm tiefe Nut. Die Füße links und rechts neben den unteren Text stellen.');
   return out.length ? `<p class="hint">${out.map(esc).join('<br>')}</p>` : '';
 }
 

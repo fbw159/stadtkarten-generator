@@ -6,6 +6,7 @@ import { setup } from './lib.mjs';
 import { parseOverpass } from '../src/core/osm.js';
 import { buildModel, planGeometry } from '../src/core/model.js';
 import { meshArrays } from '../src/core/geo.js';
+import { FOOT } from '../src/core/shapes.js';
 
 await setup();
 const params = JSON.parse(process.argv[2] || '{}');
@@ -20,13 +21,13 @@ const tilt = (p.mount.tilt * Math.PI) / 180;
 const mapParts = res.assembled;
 const thick = m.heights.footSlot - 0.3;
 const R = m.dims.outerW / 2;
-// Lage der Nut wie in shapes.js (footLen 56, floor 3, Spiel 0,3)
-const xs = 56 * 0.46, ys = 3;
+// Lage der Nut wie in shapes.js
+const xs = FOOT.slotAt, ys = FOOT.floor;
 const up = [0, Math.sin(tilt), Math.cos(tilt)]; // Kartenoben im Ständer
 const nrm = [0, Math.cos(tilt), -Math.sin(tilt)]; // nach hinten
 const isCircle = p.shape === 'circle';
 const Hh = isCircle ? R : m.dims.outerH / 2;
-const C = [0, xs + up[1] * (Hh + 0.3), ys + up[2] * (Hh + 0.3)];
+const C = [0, xs + up[1] * (Hh + FOOT.clr), ys + up[2] * (Hh + FOOT.clr)];
 const footParts = res.plates.flatMap((pl) => pl.objects.flatMap((o) => o.parts)).filter((q) => q.key === 'foot');
 
 const tris = []; // [ax,ay,az,bx,by,bz,cx,cy,cz, r,g,b]
@@ -50,12 +51,24 @@ for (const q of only ? [] : mapParts) {
     return [C[0] + x, C[1] + up[1] * y - nrm[1] * zz, C[2] + up[2] * y - nrm[2] * zz];
   });
 }
+// Schwerpunkt der Karte (gleiche Dichte) gegenüber der Fußfläche: Reserve nach hinten und vorn
+{
+  let V = 0, cy = 0, cz = 0;
+  for (const t of tris) {
+    const v = (t[0] * (t[4] * t[8] - t[5] * t[7]) - t[1] * (t[3] * t[8] - t[5] * t[6]) + t[2] * (t[3] * t[7] - t[4] * t[6])) / 6;
+    V += v; cy += v * (t[1] + t[4] + t[7]) / 4; cz += v * (t[2] + t[5] + t[8]) / 4;
+  }
+  cy /= V; cz /= V;
+  console.log(`Schwerpunkt der Karte: ${cy.toFixed(1)} mm hinter der Fußvorderkante, ${cz.toFixed(1)} mm hoch; Fuß reicht bis ${FOOT.length} mm → Reserve nach hinten ${(FOOT.length - 1.6 - cy).toFixed(1)} mm, Kippwinkel ${(Math.atan2(FOOT.length - 1.6 - cy, cz) * 180 / Math.PI).toFixed(1)}°`);
+}
 // Ständer bzw. zwei Füße (Füße: Profil liegt in x/y, Breite in z → aufstellen, links und rechts)
 const standCol = [150, 165, 178];
 if (isCircle) addMesh(footParts[0].mesh, standCol, (x, y, z) => [x, y, z]);
 else {
   const fw = p.mount.footWidth;
-  const at = [-(m.dims.outerW / 2) + fw / 2 + 12, m.dims.outerW / 2 - fw / 2 - 12];
+  // Füße ganz außen auf der flachen Unterkante, neben dem Text
+  const half = (p.shape === 'hex' ? m.dims.outerW / 4 : m.dims.outerW / 2) - p.corner - fw / 2 - 2;
+  const at = [-half, half];
   for (const cx of at) addMesh(footParts[0].mesh, standCol, (x, y, z) => [cx + z - fw / 2, x, y]);
 }
 

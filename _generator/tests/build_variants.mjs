@@ -28,6 +28,8 @@ export const VARIANTS = {
   E_gross: { groundWidth: 4500, text: { top: 'ROSTOCK', bottom: '4,5 km' } },
   E_sehrgross: { groundWidth: 9000, width: 160, text: { top: 'UMLAND' } },
   F_flachdach: { roofs: 'off', text: { top: 'FLACHDÄCHER' } },
+  G_sechseck_fuesse: { shape: 'hex', width: 200, text: { top: 'ROSTOCK', bottom: 'Stadthafen' }, mount: { feet: true } },
+  G_kreis_koordinaten: { shape: 'circle', width: 200, frame: { mode: 'separate' }, text: { top: 'ZUHAUSE', bottom: '54°05\'19"N 12°08\'26"O' }, mount: { feet: true }, marker: { enabled: true } },
   A_einfarbig: { slots: { base: 1, land: 1, water: 1, roads: 1, rail: 1, green: 1, buildings: 1, marker: 1, markerCap: 1, frame: 1, text: 1, feet: 1 }, filaments: [{ color: '#F2F2F2', label: 'Weiß' }], text: { top: 'ROSTOCK' } },
 };
 

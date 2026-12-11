@@ -11,7 +11,8 @@ Ein Programm, das im Browser läuft: Ort suchen, Ausschnitt auf der Karte festle
 ### Neu in Version 1.1
 
 - **Markierung in der Kartenmitte:** Herz, Stern, Punkt oder Pin wählen schaltet die Markierung ein. Sie steht in der Kartenmitte und wandert mit, wenn der Ausschnitt verschoben wird. Auf einen festen Punkt kommt sie nur, wenn man sie auf der Karte zieht oder *Auf Suchergebnis* klickt. Liegt dieser Punkt später außerhalb des Ausschnitts, springt sie mit einem Hinweis zurück in die Mitte. (In 1.0 blieb sie am alten Suchtreffer hängen und fiel dann still weg.)
-- **Ständer für runde Karten:** statt zweier gerader Füße ein Ständer, dessen Nut dem Kreisbogen folgt. Seine vordere Kante bleibt unter dem unteren Text, damit der im Ständer lesbar ist (gilt auch für die Standfüße).
+- **Ständer für runde Karten:** statt zweier gerader Füße ein Ständer, dessen Nut dem Kreisbogen folgt. Der untere Text wird beim Kreis mit Ständer kleiner und sitzt über der vorderen Kante des Ständers.
+- **Standfüße und Ständer standfester** (nach dem ersten Probedruck, bei dem ein quadratisches Modell umgefallen ist): Nutwände 14 statt 10 mm hoch, der Fuß reicht 50 statt 30 mm hinter die Nut.
 - **Übersichtlichere Seitenleiste:** sieben nummerierte Schritte, jeder zeigt eingeklappt seine aktuelle Wahl. Selten gebrauchte Werte stecken unter *Feineinstellungen*. Der Inhalt ist derselbe.
 - **Große Ausschnitte:** Ab etwa 1:10.000 werden die Straßen schmaler, ab 1:11.000 werden Häuser zu Blöcken zusammengefasst und Zufahrten fallen weg. Ab etwa 1:22.000 bleiben Nebenstraßen nur als Fugen zwischen den Blöcken, ab etwa 1:40.000 zeigt die Karte Siedlungsflächen statt einzelner Gebäude und nur noch Haupt- und Durchgangsstraßen. Die Seitenleiste sagt, was beim gewählten Maßstab vereinfacht wird. (In 1.0 waren die Straßen hier zu breit und die Gebäude fielen weg.)
 - **Dächer:** Sattel- und Walmdächer aus den OpenStreetMap-Angaben, sonst für Wohnhäuser und Villen angenommen. Häuser schmaler als 1 mm auf der Karte bleiben flach, dort sähe man den First nicht.
@@ -68,13 +69,13 @@ Unter *Weitere Einstellungen* liegen Höhen und Schichten, die Rückseite und *A
 
 **Schlüssellöcher:** zwei Stück im linken und rechten Rahmenschenkel, im oberen Drittel. Passend für Schrauben mit Kopf bis 8 mm Durchmesser und Schaft bis 4 mm. Schraube 3–4 mm aus der Wand stehen lassen, Rahmen aufsetzen und nach unten ziehen. Dafür braucht der Rahmen mindestens etwa 13 mm Breite.
 
-**Standfüße:** Die Rahmenunterkante steckt in einem um 12° nach hinten geneigten Schlitz; seine Breite rechnet der Generator aus der Rahmenhöhe (+0,3 mm Spiel). Die hintere Wand ist 10 mm hoch und trägt die Karte, die sich nach hinten anlehnt. Steht unten ein Text, ist die vordere Kante nur so hoch, dass sie darunter bleibt (mindestens 2 mm); der Text ist dann auch lesbar, wenn ein Fuß darunter steht. Die Füße liegen beim Druck auf der Seite, ohne Stützen.
+**Standfüße:** Die Rahmenunterkante steckt in einem um 12° nach hinten geneigten Schlitz, 14 mm tief, vorn und hinten gleich hoch; die Breite rechnet der Generator aus der Rahmenhöhe (+0,3 mm Spiel). Die Füße gehören **links und rechts neben den unteren Text**, möglichst weit außen; der Generator hält unten neben dem Text genug Platz dafür frei. Jeder Fuß ist 76 mm lang und reicht 50 mm hinter die Nut: Bei einer 200-mm-Karte liegt der Schwerpunkt etwa 21 mm hinter der Nut, die Karte kippt erst, wenn man sie um etwa 15° nach hinten neigt (in 1.0/1.1 schon bei etwa 4° – im Probedruck ist ein quadratisches Modell umgefallen). Die Füße liegen beim Druck auf der Seite, ohne Stützen.
 
-**Ständer für runde Karten:** Ein gerader Schlitz passt nicht an einen Kreis, deshalb bekommt die runde Karte einen einzigen Ständer. Seine Nut ist ein Stück des Kreisbogens (Radius der Karte + 0,3 mm Spiel), ebenfalls 12° nach hinten geneigt. Hinten steht die Karte 10 mm tief in der Nut; vorn ist die Kante nur so hoch, dass der untere Text frei bleibt (bei der Standardschrift etwa 2,4 mm). Länge 40 bis 110 mm je nach Kartengröße, bei 190 mm Durchmesser 86 × 56 × 24 mm und etwa 24 g. Er wird ohne Stützen gedruckt; die Passung ist noch nicht im Druck erprobt.
+**Ständer für runde Karten:** Ein gerader Schlitz passt nicht an einen Kreis, deshalb bekommt die runde Karte einen einzigen Ständer. Seine Nut ist ein Stück des Kreisbogens (Radius der Karte + 0,3 mm Spiel), ebenfalls 12° nach hinten geneigt und gleich lang nach hinten abgestützt wie die Füße. Hinten steht die Karte 14 mm tief in der Nut. Steht unten ein Text, ist die vordere Kante 6 mm hoch, und der untere Text wird so viel kleiner, dass er darüber Platz hat (bei 200 mm und Standardrahmen etwa 5 mm Versalhöhe statt 7 mm). Ohne unteren Text ist auch die vordere Kante 14 mm hoch. Bei 190 mm Durchmesser misst der Ständer 86 × 76 × 28 mm und wiegt etwa 33–38 g. Er wird ohne Stützen gedruckt.
 
 <p><img src="_generator/tests/bilder/staender_vorn.png" width="60%" alt="Runde Karte im Ständer, Ansicht von vorn: der untere Text ROSTOCK ist über der vorderen Kante des Ständers lesbar"></p>
 
-*Runde Karte (200 mm, „ZUHAUSE“/„ROSTOCK“) im Ständer, gerechnete Ansicht von vorn. Prüfen lässt sich das mit `node tests/ansicht_staender.mjs`.*
+*Runde Karte (200 mm, „ZUHAUSE“/„ROSTOCK“) im Ständer, gerechnete Ansicht von vorn. Prüfen lässt sich das mit `node tests/ansicht_staender.mjs`; das Skript gibt auch aus, wie weit man die aufgestellte Karte nach hinten neigen kann, bevor sie kippt.*
 
 ---
 
@@ -126,8 +127,8 @@ So liegen die Farbwechsel fast nur in den 4 bis 6 Schichten direkt über dem Soc
 | Teststadt: Kreis 190 mm, einteilig, 4 Farben | ca. 95 g | ca. 3 h | 10 |
 | Bilderrahmen 220 × 160 mm: Kartenplatte + Rahmen | ca. 75 g + 51 g | ca. 2 h 40 min + 1 h 20 min | 6 + 1 |
 | Platte 120 mm ohne Rahmen | ca. 44 g | ca. 1 h 40 min | 10 |
-| Zwei Standfüße | ca. 9 g | ca. 25 min | 0 |
-| Ständer für den Kreis | ca. 24 g | ca. 40 min | 0 |
+| Zwei Standfüße | ca. 13 g | ca. 20 min | 0 |
+| Ständer für den Kreis | ca. 35 g | ca. 50 min | 0 |
 
 Die genauen Werte zeigt Bambu Studio nach dem Slicen. Für die Kalkulation (Wissensspeicher 07) bitte die echten Zeiten des ersten Probedrucks eintragen.
 
@@ -152,8 +153,8 @@ Die genauen Werte zeigt Bambu Studio nach dem Slicen. Für die Kalkulation (Wiss
 **Version 1.1 (10.12.2026)**
 
 - **Echte OpenStreetMap-Daten** im Browser mit der Online-Fassung: Rostock-Innenstadt als Kreis mit Herz und Ständer (das Fehlerbild aus dem ersten Probelauf: alter Markierungspunkt außerhalb, Herz gewählt → Herz steht in der Mitte), Schwerin Franzosenweg (169 Häuser mit Dach), Rostock großräumig mit 6 km (27.337 Gebäude zu Blöcken, 2.894 Nebenstraßen nur als Fugen, 49 MB Daten, Modell in 21 s), Schwerin mit Gelände (36–65 m, 10 Stufen, 14 Gewässer eben) und Warnemünde mit Gelände (0–8 m, Meer eben, zweifarbig 8 Wechsel). In allen Fällen Prüfbericht ohne Fehler.
-- **13 Testvarianten** aus der künstlichen Teststadt, neu: Gelände (Quadrat und Kreis mit Bilderrahmen und Ständer), große Ausschnitte (4,5 und 9 km), Flachdächer. Alle Projektdateien mit `verify3mf.py` und lib3mf eingelesen, Netze geschlossen, keine Überschneidungen, Filamentwechsel stimmen mit `chk.py` überein, jede Platte mit PrusaSlicer fehlerfrei geschnitten (Protokoll in `_generator/tests/ergebnisse/`).
-- **Ständer und Standfüße im Gebrauch:** gerechnete Ansicht der Karte im Ständer von vorn (Bild oben): Der untere Text bleibt über der vorderen Kante lesbar. Ständer und Füße in 1.224 Kombinationen aus Kartengröße, Nutbreite, Kantenhöhe und Neigung erzeugt: jeweils ein geschlossener Körper ohne Splitter.
+- **15 Testvarianten** aus der künstlichen Teststadt, neu: Gelände (Quadrat und Kreis mit Bilderrahmen und Ständer), große Ausschnitte (4,5 und 9 km), Flachdächer. Alle Projektdateien mit `verify3mf.py` und lib3mf eingelesen, Netze geschlossen, keine Überschneidungen, Filamentwechsel stimmen mit `chk.py` überein, jede Platte mit PrusaSlicer fehlerfrei geschnitten (Protokoll in `_generator/tests/ergebnisse/`).
+- **Ständer und Standfüße im Gebrauch** (nach dem Probedruck überarbeitet): gerechnete Ansicht von vorn für Kreis, Quadrat und Sechseck – der untere Text ist lesbar, die Füße stehen neben dem Text. Kippreserve nach hinten berechnet: 200-mm-Quadrat 15°, 236-mm-Quadrat 11,5°, Kreis 200 mm 15° (vorher etwa 4°). Ständer und Füße in 1.068 Kombinationen aus Kartengröße, Nutbreite, Kantenhöhe und Neigung erzeugt: jeweils ein geschlossener Körper ohne Splitter. Zwei neue Testvarianten: Sechseck mit Füßen, Kreis mit Koordinaten unten und Ständer.
 - **Gelände mit ebenen Gewässern** zusätzlich mit künstlichen Höhendaten geprüft, in denen Wasser eben liegt: Meer und Fluss liegen danach auf einer Höhe, Bäche am Hang folgen dem Gelände.
 - **Dichte Teststadt** (20.500 Gebäude, 3 km): Modell in 19 s, Prüfung 14 s, ohne Fehler; in 1.0 fielen dort alle Gebäude weg.
 - **Browser-Test** (Chrome, automatisch): Suche, alle Schritte, Herz-Auswahl, Markierung nach Verschieben des Ausschnitts, Kreis mit Ständer, Gelände (nachgebildete Höhendaten), Auftrag mit Höhendaten speichern und ohne neuen Abruf laden, großer Ausschnitt mit gröberer Abfrage, überlastete Kartenserver mit erneutem Versuch, alle Downloads – ohne Seitenfehler.

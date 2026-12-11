@@ -12,7 +12,7 @@ import * as G from './geo.js';
 import { makeProjection, extractFeatures, detailForScale } from './features.js';
 import { coastWater } from './coast.js';
 import { textStraight, textArc, hasFont } from './text.js';
-import { shapeDims, shapePoints, outline, inset, ring, markerShape, keyholeProfile, KEYHOLE, footProfile, cradleSolid } from './shapes.js';
+import { shapeDims, shapePoints, outline, inset, ring, markerShape, keyholeProfile, KEYHOLE, footProfile, cradleSolid, CRADLE_FRONT, FOOT } from './shapes.js';
 import { layerFilaments, swapEstimate, towerEstimate, flushMatrix, BED, EXCLUDE, SWAP_SECONDS } from './checks.js';
 import { buildBuildings, aggregation, csPerimeter, COL_GAP } from './buildings.js';
 import { terrainLevels, TERRAIN_BACK } from './terrain.js';
@@ -258,22 +258,36 @@ function ribShapes(shape, dims, I, prot) {
 // ---------------------------------------------------------------------------
 // Schrift auf dem Rahmen
 // ---------------------------------------------------------------------------
-function frameText(txt, where, p, O, I, dims, fw, warnings) {
+// opt.standFront (Kreis): der Ständer bedeckt außen so viele mm – der Text sitzt kleiner darüber.
+// opt.maxLen (eckig): höchstens so lang, damit die Standfüße links und rechts daneben passen.
+function frameText(txt, where, p, O, I, dims, fw, warnings, opt = {}) {
   if (!txt || !txt.trim()) return null;
   txt = txt.trim();
   const font = p.text.font;
   if (!hasFont(font)) { warnings.push('Schrift nicht geladen – Text entfällt'); return null; }
   const ct = p.layers.capT;
   const marg = ct + 0.5;
-  const flat = ring(O, I, marg, marg);
+  let flat = ring(O, I, marg, marg);
   const bandW = fw - 2 * marg;
   if (bandW < 3) { warnings.push('Rahmen zu schmal für Text'); return null; }
   let cap = Math.min(p.text.cap > 0 ? p.text.cap : 99, bandW * 0.62);
   const top = where === 'top';
+  // Kreis mit Ständer: unterer Text zwischen Innenkante des Rahmens und Oberkante des Ständers
+  let rBand = null;
+  if (opt.standFront != null && p.shape === 'circle') {
+    const rLo = dims.innerW / 2 + marg, rHi = dims.outerW / 2 - opt.standFront - 0.8;
+    if (rHi - rLo < 2) {
+      warnings.push(`Unterer Text entfällt: Über dem Ständer bleibt auf dem Rahmen kein Platz. Rahmen breiter machen (mindestens ${String(Math.ceil(opt.standFront + 0.8 + 2 + 2 * marg)).replace('.', ',')} mm) oder Ständer abwählen.`);
+      return null;
+    }
+    rBand = [rLo, rHi];
+    flat = G.inter2(flat, G.diff2(G.circle2(rHi, 256), G.circle2(rLo, 256)));
+    cap = Math.min(p.text.cap > 0 ? p.text.cap : 99, (rHi - rLo) * 0.86);
+  }
   let cs = null, missing = [];
   for (let iter = 0; iter < 14; iter++) {
     if (p.shape === 'circle') {
-      const rMid = (dims.outerW / 2 + dims.innerW / 2) / 2;
+      const rMid = rBand ? (rBand[0] + rBand[1]) / 2 : (dims.outerW / 2 + dims.innerW / 2) / 2;
       const maxAng = 150;
       const t = textArc(txt, font, cap, rMid, top ? 90 : 270, !top, p.text.spacing);
       missing = t.missing;
@@ -289,6 +303,7 @@ function frameText(txt, where, p, O, I, dims, fw, warnings) {
         maxLen = dims.innerW * 0.94;
         cy = (dims.outerH / 2 + dims.innerH / 2) / 2;
       }
+      if (opt.maxLen != null) maxLen = Math.min(maxLen, opt.maxLen);
       const t = textStraight(txt, font, cap, 0, 0, p.text.spacing);
       missing = t.missing;
       if (t.cs.isEmpty()) return null;
@@ -746,7 +761,7 @@ export function buildModel(osm, pIn, progress = () => {}, extra = {}) {
   let Zf = 0, keyholes = [];
   let textInfo = {};
   let tEdge = 0;
-  let bottomTextGap = null; // mm vom unteren Rand bis zum unteren Text
+  let bottomText = false; // steht unten Text auf dem Rahmen?
   if (terrain) {
     // Der Rahmen muss das Gelände am Kartenrand überragen
     const edge = G.diff2(MA, G.offset2(MA, -1.5, 'Miter'));
@@ -775,17 +790,24 @@ export function buildModel(osm, pIn, progress = () => {}, extra = {}) {
     const frame = frameStack(O, I, Zf, { chamferBottom: 0.4, chamferTop: Lr.capT, keyholes, ribs, ribZ, ledge });
     frameParts.push({ key: 'frame', name: 'Rahmen', slot: p.slots.frame, mesh: G.tidy3(frame), ranges: [[0, Zf]] });
     const tt = [];
+    // Mit Standfüßen bzw. Ständer: Kreis → unterer Text kleiner über dem Ständer; eckig → Text so
+    // lang, dass die Füße links und rechts daneben stehen können (flache Unterkante minus 2 × Fuß)
+    const feetOn = p.mount.feet;
+    const flatBottom = p.shape === 'hex' ? dims.outerW / 2 - 2 * p.corner : dims.outerW - 2 * p.corner;
+    const footRoom = p.mount.footWidth + 5;
+    const bottomOpt = !feetOn ? {} : p.shape === 'circle' ? { standFront: CRADLE_FRONT } : { maxLen: flatBottom - 2 * footRoom };
     for (const where of ['top', 'bottom']) {
-      const r = frameText(p.text[where], where, p, O, I, dims, fw, warnings);
+      const r = frameText(p.text[where], where, p, O, I, dims, fw, warnings, where === 'bottom' ? bottomOpt : {});
       if (r) {
         tt.push(r.cs); textInfo[where] = r.cap;
-        // Abstand des unteren Textes zur Unterkante (für die vordere Kante von Ständer und Füßen)
         if (where === 'bottom') {
-          let gap = Infinity;
-          for (const poly of r.cs.toPolygons()) {
-            for (const [x, y] of poly) gap = Math.min(gap, p.shape === 'circle' ? dims.outerW / 2 - Math.hypot(x, y) : y + dims.outerH / 2);
+          bottomText = true;
+          if (feetOn && p.shape !== 'circle') {
+            // Platz für die Füße neben dem Text prüfen
+            const b = G.bounds2(r.cs);
+            const free = flatBottom / 2 - Math.max(-b[0], b[2]);
+            if (free < p.mount.footWidth + 2) warnings.push(`Neben dem unteren Text bleiben je Seite nur ${String(r2(free)).replace('.', ',')} mm für die Standfüße (${p.mount.footWidth} mm breit) – kürzerer Text hilft.`);
           }
-          bottomTextGap = gap;
         }
       }
     }
@@ -794,19 +816,15 @@ export function buildModel(osm, pIn, progress = () => {}, extra = {}) {
     }
   }
 
-  // Standfüße bzw. Ständer (Kreis: eine Nut, die dem Rand folgt). Die vordere Nutwand endet
-  // unterhalb des unteren Textes (mindestens 2 mm hoch), damit er im Ständer lesbar bleibt.
+  // Standfüße bzw. Ständer (Kreis: eine Nut, die dem Rand folgt). Nutwände 14 mm hoch; die Nut
+  // umfasst nur den Rahmen (Schrift liegt nie darin: eckig stehen die Füße neben dem Text, beim
+  // Kreis sitzt der Text über der vorderen Kante, die dann CRADLE_FRONT mm hoch ist).
   const feet = [];
   let footSlot = null;
   let footFront = null;
   if (mode !== 'none' && p.mount.feet) {
-    const thick = Zf + (bottomTextGap != null ? raise : 0);
-    footSlot = r2(thick + 0.3);
-    footFront = 10;
-    if (bottomTextGap != null) {
-      footFront = r2(Math.min(10, Math.max(2, bottomTextGap - 0.8)));
-      if (bottomTextGap < 2.3) warnings.push(`Der untere Text reicht bis ${String(r2(bottomTextGap)).replace('.', ',')} mm an den Rand – die vordere Kante ${p.shape === 'circle' ? 'des Ständers' : 'der Standfüße'} (2 mm) verdeckt ihn ein wenig. Eine kleinere Versalhöhe (Beschriftung, Feineinstellungen) hilft.`);
-    }
+    footSlot = r2(Zf + 0.3);
+    footFront = p.shape === 'circle' && bottomText ? CRADLE_FRONT : FOOT.depth;
     if (p.shape === 'circle') {
       const c = cradleSolid({ R: dims.outerW / 2, slotW: footSlot, tilt: p.mount.tilt, front: footFront });
       const m = G.tidy3(G.track(c.m.scale([1, 1, 1 / G.ZU])));
