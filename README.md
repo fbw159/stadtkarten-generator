@@ -170,7 +170,10 @@ Die genauen Werte zeigt Bambu Studio nach dem Slicen. Für die Kalkulation (Wiss
 
 ---
 
-## Ändern und erweitern (`_generator/`)
+## Ändern und erweitern
+
+Geplante Änderungen für die nächste Version stehen in [`Liste_naechste_Version.md`](Liste_naechste_Version.md).
+ (`_generator/`)
 
 Der Quellcode liegt in `_generator/` (JavaScript). Die fertige `index.html` enthält alles in einer Datei: Programm, Geometriekern (manifold-3d als WebAssembly), Schriften.
 
